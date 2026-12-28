@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Atelier Cuisine — Kochhilfe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --card: #FFFFFF;
+      --elev: #EFECE4;
+      --border: #E2DDD3;
+      --text: #1B1917;
+      --muted: #6E6A63;
+      --gold: #9A7B4F;
+      --gold-bg: #F6F1E7;
+      --btn-bg: #1B1917;
+      --btn-text: #F6F4EF;
+      --danger: #B3403A;
+      --success: #3B6E5C;
+      --shadow: 0 8px 30px rgba(27, 25, 23, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #11100F;
+      --card: #1A1816;
+      --elev: #23201D;
+      --border: #2F2B26;
+      --text: #F3EFEA;
+      --muted: #9B9489;
+      --gold: #CCA96C;
+      --gold-bg: #28231B;
+      --btn-bg: #CCA96C;
+      --btn-text: #11100F;
+      --danger: #E06C65;
+      --success: #6BA38E;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+      transition: background 0.25s ease, color 0.25s ease; min-height: 100vh;
+    }
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.01em; }
+    header {
+      position: sticky; top: 0; z-index: 40; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 0.85rem 1.5rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .brand { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.08em; cursor: pointer; }
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.9rem; cursor: pointer; font-weight: 500; padding: 0.3rem 0; }
+    .nav-btn.active, .nav-btn:hover { color: var(--gold); }
+    .header-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--elev); color: var(--text);
+      padding: 0.45rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    }
+    .pill-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .pill-btn.active-wake { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); font-weight: 600; }
+    .primary-btn { background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-bg); padding: 0.55rem 1.1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .secondary-btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); padding: 0.55rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+    .danger-btn { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; align-items: center; }
+    .search-input { flex: 1; min-width: 240px; padding: 0.7rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.92rem; }
+    .category-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.75rem; }
+    .cat-pill { padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.82rem; cursor: pointer; }
+    .cat-pill.selected { background: var(--gold); border-color: var(--gold); color: #fff; font-weight: 500; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.35rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .card.multi-selected { border: 2px solid var(--gold); }
+    .card-img { height: 180px; background: var(--elev); background-size: cover; background-position: center; position: relative; cursor: pointer; }
+    .card-select-badge { position: absolute; top: 10px; right: 10px; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.3rem 0.65rem; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .card.multi-selected .card-select-badge { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .card-body { padding: 1.15rem; flex: 1; display: flex; flex-direction: column; gap: 0.55rem; }
+    .card-title { font-size: 1.35rem; font-weight: 700; cursor: pointer; line-height: 1.2; }
+    .card-meta { font-size: 0.82rem; color: var(--muted); }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem; }
+    .tag { font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: 6px; background: var(--elev); color: var(--muted); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border); font-size: 0.8rem; }
+    .detail-grid { display: grid; grid-template-columns: 380px 1fr; gap: 1.75rem; align-items: start; }
+    @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; box-shadow: var(--shadow); }
+    .detail-photo { width: 100%; height: 220px; border-radius: 10px; object-fit: cover; background: var(--elev); margin-bottom: 1rem; }
+    .nutri-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin: 1rem 0; }
+    .nutri-box { background: var(--elev); border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.35rem; text-align: center; }
+    .nutri-val { font-size: 0.92rem; font-weight: 600; color: var(--text); }
+    .nutri-lbl { font-size: 0.7rem; color: var(--muted); }
+    .scaler { display: flex; align-items: center; justify-content: space-between; background: var(--gold-bg); border: 1px solid var(--gold); border-radius: 10px; padding: 0.65rem 1rem; margin: 1rem 0; }
+    .scaler-controls { display: flex; align-items: center; gap: 0.75rem; }
+    .scaler-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--gold); background: var(--card); color: var(--gold); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .ing-list { list-style: none; margin: 0.75rem 0 1.25rem; }
+    .ing-list li { display: flex; gap: 0.65rem; padding: 0.42rem 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
+    .ing-qty { font-weight: 600; color: var(--gold); min-width: 78px; }
+    .step-card { border: 1px solid var(--border); background: var(--elev); border-radius: 12px; padding: 1.15rem 1.25rem; margin-bottom: 0.9rem; }
+    .step-card.active { background: var(--gold-bg); border: 1.5px solid var(--gold); }
+    .step-card.done { opacity: 0.62; }
+    .step-num { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
+    .step-title { font-size: 1.2rem; font-weight: 700; margin: 0.35rem 0; }
+    .step-text { font-size: 0.96rem; line-height: 1.65; }
+    .inline-qty { color: var(--gold); font-weight: 600; background: rgba(154,123,79,0.12); padding: 0.05rem 0.3rem; border-radius: 4px; }
+    .step-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+    #timer-bar { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 60; background: var(--card); border: 1.5px solid var(--gold); border-radius: 12px; padding: 0.85rem 1.2rem; box-shadow: var(--shadow); display: none; align-items: center; gap: 1rem; }
+    #timer-display { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700; color: var(--gold); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; }
+    .modal h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .tab-btn { padding: 0.45rem 0.9rem; border-radius: 8px; border: none; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .tab-btn.active { background: var(--gold-bg); color: var(--gold); }
+    .field { margin-bottom: 0.9rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
+    .field input, .field textarea { width: 100%; padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.9rem; }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .shop-item { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); }
+    .shop-item.checked span { text-decoration: line-through; color: var(--muted); }
+    @media print { header, .no-print, #timer-bar { display: none !important; } body { background: #fff; color: #000; } .panel { box-shadow: none; border: none; } }
+  </style>
+</head>
+<body>
+<header class="no-print">
+  <div class="brand" onclick="showView('dashboard')">ATELIER CUISINE</div>
+  <nav class="nav-links">
+    <button class="nav-btn active" id="nav-dashboard" onclick="showView('dashboard')">Rezepte</button>
+    <button class="nav-btn" id="nav-shopping" onclick="showView('shopping')">Einkaufsliste (<span id="shop-count">0</span>)</button>
+    <button class="nav-btn" id="nav-categories" onclick="showView('categories')">Kategorien</button>
+  </nav>
+  <div class="header-actions">
+    <button class="pill-btn" id="wake-btn" onclick="toggleWakeLock()">Kochmodus: AUS</button>
+    <button class="pill-btn" id="theme-btn" onclick="toggleTheme()">Modus: Dunkel</button>
+    <button class="pill-btn" onclick="openSettingsModal()">Einstellungen / Login</button>
+    <button class="primary-btn" onclick="openImportModal()">+ Rezept importieren</button>
+  </div>
+</header>
+<main>
+  <section id="view-dashboard">
+    <div class="toolbar">
+      <input type="text" id="search-input" class="search-input" placeholder="Suche nach Gericht, Zutat oder Kategorie..." oninput="renderDashboard()" />
+      <button class="secondary-btn" id="multi-export-btn" onclick="addSelectedToShoppingList()" style="display:none;">Ausgewählte zur Einkaufsliste (<span id="multi-count">0</span>)</button>
+      <button class="secondary-btn" onclick="openRecipeEditor(null)">+ Manuell anlegen</button>
+    </div>
+    <div class="category-bar" id="category-filter-bar"></div>
+    <div class="grid" id="recipe-grid"></div>
+  </section>
+  <section id="view-detail" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem;" class="no-print">
+      <button class="secondary-btn" onclick="showView('dashboard')">← Zurück zur Übersicht</button>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="secondary-btn" onclick="openRecipeEditor(currentRecipe)">Vorlage bearbeiten</button>
+        <button class="danger-btn" onclick="deleteRecipe(currentRecipe.id)">Löschen</button>
+      </div>
+    </div>
+    <div class="detail-grid" id="detail-content"></div>
+  </section>
+  <section id="view-shopping" style="display:none;">
+    <div class="panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
+        <div>
+          <h2 style="font-size:1.8rem;">Familien-Einkaufsliste</h2>
+          <p style="font-size:0.85rem; color:var(--muted);">Automatisch summierte Zutaten aus einzelnen oder mehreren Gerichten</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;" class="no-print">
+          <button class="primary-btn" onclick="exportToAppleReminders()">An Apple Erinnerungen senden</button>
+          <button class="secondary-btn" onclick="copyShoppingList()">Text / WhatsApp kopieren</button>
+          <button class="secondary-btn" onclick="window.print()">PDF drucken</button>
+          <button class="danger-btn" onclick="clearShoppingList()">Liste leeren</button>
+        </div>
+      </div>
+      <div id="shopping-list-container"></div>
+    </div>
+  </section>
+  <section id="view-categories" style="display:none;">
+    <div class="panel" style="max-width:720px; margin:0 auto;">
+      <h2 style="font-size:1.8rem; margin-bottom:0.5rem;">Kategorien verwalten</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1.25rem;">Neue Kategorien anlegen, umbenennen oder löschen.</p>
+      <div style="display:flex; gap:0.6rem; margin-bottom:1.25rem;">
+        <input type="text" id="new-cat-name" class="search-input" placeholder="Neue Kategorie..." />
+        <button class="primary-btn" onclick="createCategory()">Hinzufügen</button>
+      </div>
+      <div id="categories-manage-list"></div>
+    </div>
+  </section>
+</main>
+<div id="timer-bar" class="no-print">
+  <div><div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase;" id="timer-label">Timer</div><div id="timer-display">00:00</div></div>
+  <button class="secondary-btn" onclick="toggleTimerPause()" id="timer-pause-btn">Pause</button>
+  <button class="danger-btn" onclick="stopTimer()">Beenden</button>
+</div>
+<div class="modal-backdrop" id="import-modal">
+  <div class="modal">
+    <h2>Rezept per KI importieren</h2>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-text" onclick="switchImportTab('text')">Reiner Text (KI-Analyse)</button>
+      <button class="tab-btn" id="tab-url" onclick="switchImportTab('url')">Rezept-Link (z. B. Chefkoch)</button>
+    </div>
+    <div id="import-text-pane"><div class="field"><label>Rezepttext einfügen</label><textarea id="import-raw-text" placeholder="Zutaten und Zubereitung einfach hier einfügen..."></textarea></div></div>
+    <div id="import-url-pane" style="display:none;"><div class="field"><label>Rezept-URL</label><input type="url" id="import-url-input" placeholder="https://www.chefkoch.de/rezepte/..." /></div></div>
+    <div id="import-status" style="font-size:0.85rem; color:var(--gold); margin-bottom:0.75rem;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+      <button class="secondary-btn" onclick="closeModal('import-modal')">Abbrechen</button>
+      <button class="primary-btn" onclick="runAIImport()">Analysieren & Speichern</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal">
+    <h2>Einstellungen & Familien-Sync</h2>
+    <div class="field"><label>Gemini API-Key</label><input type="password" id="gemini-key-input" placeholder="AIza..." /></div>
+    <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
+    <h3 style="font-size:1.25rem; margin-bottom:0.5rem;">Supabase Familienaccount</h3>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;" id="auth-status-text">Status: Lokaler Modus</p>
+    <div class="field"><label>E-Mail</label><input type="email" id="auth-email" placeholder="familie@beispiel.de" /></div>
+    <div class="field"><label>Passwort</label><input type="password" id="auth-password" placeholder="••••••••" /></div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+      <button class="primary-btn" onclick="signInSupabase()">Anmelden</button>
+      <button class="secondary-btn" onclick="signUpSupabase()">Registrieren</button>
+      <button class="danger-btn" onclick="signOutSupabase()">Abmelden</button>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+      <button class="secondary-btn" onclick="closeModal('settings-modal')">Schließen</button>
+      <button class="primary-btn" onclick="saveSettings()">Speichern</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="editor-modal">
+  <div class="modal">
+    <h2 id="editor-title">Rezept bearbeiten</h2>
+    <div class="field"><label>Titel</label><input type="text" id="ed-title" /></div>
+    <div class="field"><label>Kurzübersicht</label><textarea id="ed-summary" style="min-height:65px;"></textarea></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+      <div class="field"><label>Foto-URL</label><input type="url" id="ed-img" /></div>
+      <div class="field"><label>Basis-Portionen</label><input type="number" id="ed-servings" value="4" min="1" /></div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem;">
+      <div class="field"><label>kcal</label><input type="number" id="ed-kcal" /></div>
+      <div class="field"><label>Protein (g)</label><input type="number" id="ed-protein" /></div>
+      <div class="field"><label>KH EU (g)</label><input type="number" id="ed-carbs" /></div>
+      <div class="field"><label>Fett (g)</label><input type="number" id="ed-fat" /></div>
+    </div>
+    <div class="field"><label>Kategorien</label><div id="ed-categories" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div></div>
+    <div class="field"><label>Zutaten (Menge | Einheit | Name)</label><textarea id="ed-ingredients"></textarea></div>
+    <div class="field"><label>Schritte (Titel | Minuten-Timer | Text mit {{Menge:Einheit:Zutat}})</label><textarea id="ed-steps"></textarea></div>
+    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+      <button class="secondary-btn" onclick="closeModal('editor-modal')">Abbrechen</button>
+      <button class="primary-btn" onclick="saveRecipeEditor()">Vorlage speichern</button>
+    </div>
+  </div>
+</div>
+<script>
+const SUPABASE_URL = "https://xlqryelwfomdraqxecgv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ytipEZjbm5AkFfEDYjSzTw_8Bzc79zT";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let state = {
+  user: null,
+  categories: [
+    { id: "c1", name: "Suppen" }, { id: "c2", name: "Beilagen" }, { id: "c3", name: "Kuchen" },
+    { id: "c4", name: "Gebäck" }, { id: "c5", name: "Eis" }, { id: "c6", name: "Reisgerichte" },
+    { id: "c7", name: "Fleischhaltig" }, { id: "c8", name: "Vegetarisch" }, { id: "c9", name: "Frühstück" },
+    { id: "c10", name: "Schnelle Küche" }, { id: "c11", name: "Halal" }, { id: "c12", name: "Kinderfreundlich" }
+  ],
+  recipes: [
+    {
+      id: "demo-1", title: "Türkische Linsensuppe (Mercimek Çorbası)",
+      summary: "Cremige rote Linsensuppe mit feiner Minz-Butter — perfekt für die schnelle Familienküche.",
+      image_url: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80",
+      base_servings: 4, prep_minutes: 10, cook_minutes: 20, kcal_per_serving: 320, protein_g: 16, carbs_eu_g: 44, fiber_g: 8, fat_g: 7,
+      category_ids: ["c1", "c8", "c10", "c12"],
+      ingredients: [
+        { amount: 240, unit: "g", name: "Rote Linsen" }, { amount: 120, unit: "g", name: "Zwiebeln" },
+        { amount: 120, unit: "g", name: "Kartoffeln" }, { amount: 1200, unit: "ml", name: "Gemüsebrühe" },
+        { amount: 40, unit: "g", name: "Butter" }, { amount: 20, unit: "g", name: "Tomatenmark" }, { amount: 2, unit: "TL", name: "Getrocknete Minze" }
+      ],
+      steps: [
+        { title: "Vorbereitung", timer_minutes: 0, text: "Wasche {{240:g:Rote Linsen}} gründlich. Schneide {{120:g:Zwiebeln}} und {{120:g:Kartoffeln}} in Würfel." },
+        { title: "Anbraten & Köcheln", timer_minutes: 15, text: "Erhitze {{20:g:Butter}} und dünste {{120:g:Zwiebeln}} glasig. Rühre {{20:g:Tomatenmark}} ein, gib {{240:g:Rote Linsen}}, {{120:g:Kartoffeln}} und {{1200:ml:Gemüsebrühe}} dazu und köchle 15 Minuten." },
+        { title: "Pürieren & Minz-Butter", timer_minutes: 0, text: "Püriere die Suppe fein. Schmelze {{20:g:Butter}} mit {{2:TL:Getrocknete Minze}} und träufle sie darüber." }
+      ]
+    }
+  ],
+  shoppingList: [], selectedFilterCats: new Set(), multiSelectedRecipes: new Set()
+};
+let currentRecipe = null, currentServings = 4, activeStepIdx = 0, doneSteps = new Set(), wakeLock = null, timerInterval = null, timerSeconds = 0, timerPaused = false, importMode = "text", editingRecipeId = null;
+async function init() {
+  setTheme(localStorage.getItem("ac_theme") || "light");
+  document.getElementById("gemini-key-input").value = localStorage.getItem("ac_gemini_key") || "";
+  const { data } = await sb.auth.getSession();
+  if (data.session) { state.user = data.session.user; updateAuthUI(); await loadFromSupabase(); }
+  else { loadLocalState(); }
+  renderAll();
+}
+function loadLocalState() {
+  const s = localStorage.getItem("ac_local_state");
+  if (s) { const p = JSON.parse(s); if (p.categories) state.categories = p.categories; if (p.recipes) state.recipes = p.recipes; if (p.shoppingList) state.shoppingList = p.shoppingList; }
+}
+function saveLocalState() { localStorage.setItem("ac_local_state", JSON.stringify({ categories: state.categories, recipes: state.recipes, shoppingList: state.shoppingList })); }
+async function loadFromSupabase() {
+  if (!state.user) return;
+  const { data: cats } = await sb.from("categories").select("*").order("name");
+  const { data: recs } = await sb.from("recipes").select("*, recipe_categories(category_id)").order("created_at", { ascending: false });
+  const { data: shop } = await sb.from("shopping_list_items").select("*").order("created_at");
+  if (cats) state.categories = cats;
+  if (recs) state.recipes = recs.map(r => ({ ...r, category_ids: (r.recipe_categories || []).map(rc => rc.category_id) }));
+  if (shop) state.shoppingList = shop;
+  renderAll();
+}
+function setTheme(t) { document.documentElement.setAttribute("data-theme", t); localStorage.setItem("ac_theme", t); document.getElementById("theme-btn").textContent = t === "light" ? "Modus: Dunkel" : "Modus: Hell"; }
+function toggleTheme() { setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"); }
+async function toggleWakeLock() {
+  const btn = document.getElementById("wake-btn");
+  if (wakeLock) { await wakeLock.release(); wakeLock = null; btn.textContent = "Kochmodus: AUS"; btn.classList.remove("active-wake"); }
+  else {
+    try {
+      if ("wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; btn.textContent = "Kochmodus: AUS"; btn.classList.remove("active-wake"); });
+        btn.textContent = "Kochmodus: Display AN"; btn.classList.add("active-wake");
+      } else alert("Screen Wake Lock API wird von diesem Browser nicht unterstützt.");
+    } catch (e) { alert("Kochmodus-Fehler: " + e.message); }
+  }
+}
+function showView(v) {
+  ["dashboard", "detail", "shopping", "categories"].forEach(id => {
+    document.getElementById("view-" + id).style.display = (id === v) ? "block" : "none";
+    const nav = document.getElementById("nav-" + id); if (nav) nav.classList.toggle("active", id === v);
+  });
+  if (v === "dashboard") renderDashboard();
+  if (v === "shopping") renderShoppingList();
+  if (v === "categories") renderCategoriesManage();
+}
+function renderAll() { document.getElementById("shop-count").textContent = state.shoppingList.filter(i => !i.checked).length; renderDashboard(); renderShoppingList(); renderCategoriesManage(); }
+function renderDashboard() {
+  document.getElementById("category-filter-bar").innerHTML = `<button class="cat-pill ${state.selectedFilterCats.size === 0 ? 'selected' : ''}" onclick="clearCatFilter()">Alle (${state.recipes.length})</button>` +
+    state.categories.map(c => `<button class="cat-pill ${state.selectedFilterCats.has(c.id) ? 'selected' : ''}" onclick="toggleCatFilter('${c.id}')">${c.name}</button>`).join("");
+  const q = (document.getElementById("search-input").value || "").toLowerCase();
+  const filtered = state.recipes.filter(r => (!q || r.title.toLowerCase().includes(q) || (r.summary || "").toLowerCase().includes(q)) && (state.selectedFilterCats.size === 0 || [...state.selectedFilterCats].every(cid => (r.category_ids || []).includes(cid))));
+  document.getElementById("multi-export-btn").style.display = state.multiSelectedRecipes.size > 0 ? "inline-flex" : "none";
+  document.getElementById("multi-count").textContent = state.multiSelectedRecipes.size;
+  document.getElementById("recipe-grid").innerHTML = filtered.map(r => {
+    const sel = state.multiSelectedRecipes.has(r.id);
+    const catNames = (r.category_ids || []).map(cid => state.categories.find(c => c.id === cid)?.name).filter(Boolean);
+    return `<div class="card ${sel ? 'multi-selected' : ''}"><div class="card-img" style="background-image:url('${r.image_url || ''}')" onclick="openRecipe('${r.id}')"><button class="card-select-badge" onclick="event.stopPropagation(); toggleMultiSelect('${r.id}')">${sel ? '✓ Liste' : '+ Liste'}</button></div><div class="card-body"><div class="card-title serif" onclick="openRecipe('${r.id}')">${r.title}</div><div class="card-meta">${(r.prep_minutes || 0) + (r.cook_minutes || 0)} Min. • ${r.kcal_per_serving || '–'} kcal • ${r.carbs_eu_g ?? '–'} g KH (EU)</div><div class="card-tags">${catNames.map(n => `<span class="tag">${n}</span>`).join("")}</div><div class="card-footer"><span style="color:var(--gold); cursor:pointer; font-weight:600;" onclick="openRecipe('${r.id}')">Öffnen →</span><span style="color:var(--muted); cursor:pointer;" onclick="openRecipeEditorById('${r.id}')">Bearbeiten</span></div></div></div>`;
+  }).join("") || `<p style="color:var(--muted);">Keine Rezepte gefunden.</p>`;
+}
+function toggleCatFilter(id) { state.selectedFilterCats.has(id) ? state.selectedFilterCats.delete(id) : state.selectedFilterCats.add(id); renderDashboard(); }
+function clearCatFilter() { state.selectedFilterCats.clear(); renderDashboard(); }
+function toggleMultiSelect(id) { state.multiSelectedRecipes.has(id) ? state.multiSelectedRecipes.delete(id) : state.multiSelectedRecipes.add(id); renderDashboard(); }
+function fmtNum(n) { return (Math.round(n * 10) / 10).toString().replace(".", ","); }
+function scaleInlineText(text, factor) {
+  return (text || "").replace(/\{\{([\d.,]+):([^:]*):([^}]+)\}\}/g, (_, amt, unit, name) => `<span class="inline-qty">${fmtNum(parseFloat(amt.replace(",", ".")) * factor)}${unit ? ' ' + unit : ''} ${name}</span>`);
+}
+function openRecipe(id) {
+  currentRecipe = state.recipes.find(r => r.id === id); if (!currentRecipe) return;
+  currentServings = currentRecipe.base_servings || 4; activeStepIdx = 0; doneSteps = new Set(); renderDetail(); showView("detail");
+}
+function renderDetail() {
+  const r = currentRecipe, factor = currentServings / (r.base_servings || 4);
+  const catNames = (r.category_ids || []).map(cid => state.categories.find(c => c.id === cid)?.name).filter(Boolean);
+  document.getElementById("detail-content").innerHTML = `<div class="panel">${r.image_url ? `<img src="${r.image_url}" class="detail-photo" alt="${r.title}" />` : ''}<h1 style="font-size:1.85rem; margin-bottom:0.35rem;">${r.title}</h1><div style="font-size:0.82rem; color:var(--gold); margin-bottom:0.75rem;">${catNames.join("  •  ")}</div><p style="font-size:0.9rem; color:var(--muted);">${r.summary || ''}</p><div style="font-size:0.74rem; color:var(--muted); margin-top:1rem;">Nährwerte pro Portion (EU-Standard, verwertbare KH)</div><div class="nutri-grid"><div class="nutri-box"><div class="nutri-val">${r.kcal_per_serving ?? '–'}</div><div class="nutri-lbl">kcal</div></div><div class="nutri-box"><div class="nutri-val">${r.protein_g ?? '–'} g</div><div class="nutri-lbl">Protein</div></div><div class="nutri-box"><div class="nutri-val">${r.carbs_eu_g ?? '–'} g</div><div class="nutri-lbl">KH (EU)</div></div><div class="nutri-box"><div class="nutri-val">${r.fat_g ?? '–'} g</div><div class="nutri-lbl">Fett</div></div></div><div class="scaler no-print"><span style="font-size:0.9rem; font-weight:600;">Portionen</span><div class="scaler-controls"><button class="scaler-btn" onclick="changeServings(-1)">−</button><span style="font-weight:700; color:var(--gold); min-width:58px; text-align:center;">${currentServings} Pers.</span><button class="scaler-btn" onclick="changeServings(1)">+</button></div></div><h3 style="font-size:1.25rem; margin-top:1rem;">Zutaten</h3><ul class="ing-list">${(r.ingredients || []).map(i => `<li><span class="ing-qty">${fmtNum((i.amount || 0) * factor)} ${i.unit || ''}</span><span>${i.name}</span></li>`).join("")}</ul><div style="display:flex; flex-direction:column; gap:0.5rem;" class="no-print"><button class="primary-btn" onclick="addRecipeToShoppingList(currentRecipe, currentServings)">Zur Einkaufsliste hinzufügen</button><button class="secondary-btn" onclick="exportSingleToAppleReminders()">Direkt an Apple Erinnerungen</button></div></div><div class="panel"><h2 style="font-size:1.75rem; margin-bottom:0.25rem;">Zubereitung</h2><p style="font-size:0.84rem; color:var(--muted); margin-bottom:1.25rem;">Alle Mengen im Text passen sich live an ${currentServings} Personen an.</p>${(r.steps || []).map((s, idx) => `<div class="step-card ${idx === activeStepIdx ? 'active' : ''} ${doneSteps.has(idx) ? 'done' : ''}" onclick="activeStepIdx=${idx}; renderDetail();"><div class="step-num">Schritt ${idx + 1} von ${r.steps.length} ${doneSteps.has(idx) ? '— ERLEDIGT' : ''}</div>${s.title ? `<div class="step-title serif">${s.title}</div>` : ''}<div class="step-text">${scaleInlineText(s.text, factor)}</div><div class="step-actions no-print">${s.timer_minutes > 0 ? `<button class="secondary-btn" onclick="event.stopPropagation(); startTimer(${s.timer_minutes}, '${(s.title || 'Schritt ' + (idx+1)).replace(/'/g, '')}')">Timer starten (${s.timer_minutes}:00 Min.)</button>` : ''}<button class="primary-btn" onclick="event.stopPropagation(); completeStep(${idx})">${doneSteps.has(idx) ? 'Wieder öffnen' : 'Schritt erledigt →'}</button></div></div>`).join("")}</div>`;
+}
+function changeServings(d) { currentServings = Math.max(1, currentServings + d); renderDetail(); }
+function completeStep(idx) { doneSteps.has(idx) ? doneSteps.delete(idx) : (doneSteps.add(idx), idx + 1 < currentRecipe.steps.length && (activeStepIdx = idx + 1)); renderDetail(); }
+function startTimer(minutes, label) {
+  stopTimer(); timerSeconds = Math.round(minutes * 60); timerPaused = false;
+  document.getElementById("timer-label").textContent = label; document.getElementById("timer-bar").style.display = "flex"; updateTimerDisplay();
+  timerInterval = setInterval(() => { if (!timerPaused) { timerSeconds--; updateTimerDisplay(); if (timerSeconds <= 0) { stopTimer(); alert("Timer abgelaufen: " + label); } } }, 1000);
+}
+function updateTimerDisplay() { document.getElementById("timer-display").textContent = `${String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:${String(timerSeconds % 60).padStart(2, "0")}`; }
+function toggleTimerPause() { timerPaused = !timerPaused; document.getElementById("timer-pause-btn").textContent = timerPaused ? "Weiter" : "Pause"; }
+function stopTimer() { clearInterval(timerInterval); document.getElementById("timer-bar").style.display = "none"; }
+function mergeIntoShoppingList(items) {
+  items.forEach(item => {
+    const ex = state.shoppingList.find(s => s.name.toLowerCase() === item.name.toLowerCase() && (s.unit || "") === (item.unit || ""));
+    if (ex) ex.amount = Math.round(((ex.amount || 0) + (item.amount || 0)) * 10) / 10;
+    else state.shoppingList.push({ id: crypto.randomUUID(), name: item.name, amount: Math.round((item.amount || 0) * 10) / 10, unit: item.unit || "", checked: false });
+  });
+  saveLocalState(); syncShoppingToSupabase(); renderAll();
+}
+function addRecipeToShoppingList(r, servings) { const f = servings / (r.base_servings || 4); mergeIntoShoppingList((r.ingredients || []).map(i => ({ name: i.name, amount: (i.amount || 0) * f, unit: i.unit || "" }))); alert("Zur Einkaufsliste hinzugefügt."); }
+function addSelectedToShoppingList() { state.multiSelectedRecipes.forEach(id => { const r = state.recipes.find(x => x.id === id); if (r) addRecipeToShoppingList(r, r.base_servings || 4); }); state.multiSelectedRecipes.clear(); showView("shopping"); }
+function renderShoppingList() {
+  const c = document.getElementById("shopping-list-container");
+  c.innerHTML = state.shoppingList.length ? state.shoppingList.map(i => `<div class="shop-item ${i.checked ? 'checked' : ''}"><label style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;"><input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShopItem('${i.id}')" /><span><strong style="color:var(--gold);">${i.amount ? fmtNum(i.amount) + ' ' + i.unit : ''}</strong> ${i.name}</span></label><button class="nav-btn no-print" onclick="removeShopItem('${i.id}')">✕</button></div>`).join("") : `<p style="color:var(--muted);">Deine Einkaufsliste ist leer.</p>`;
+}
+function toggleShopItem(id) { const it = state.shoppingList.find(x => x.id === id); if (it) it.checked = !it.checked; saveLocalState(); syncShoppingToSupabase(); renderAll(); }
+function removeShopItem(id) { state.shoppingList = state.shoppingList.filter(x => x.id !== id); saveLocalState(); syncShoppingToSupabase(); renderAll(); }
+function clearShoppingList() { state.shoppingList = []; saveLocalState(); syncShoppingToSupabase(); renderAll(); }
+function formatShoppingLines(list) { return list.filter(i => !i.checked).map(i => `${i.amount ? fmtNum(i.amount) + ' ' + i.unit + ' ' : ''}${i.name}`).join("\n"); }
+function copyShoppingList() { navigator.clipboard.writeText(state.shoppingList.filter(i => !i.checked).map(i => `- [ ] ${i.amount ? fmtNum(i.amount) + ' ' + i.unit + ' ' : ''}${i.name}`).join("\n")); alert("Kopiert!"); }
+function exportToAppleReminders() { const l = formatShoppingLines(state.shoppingList); if (!l) return alert("Liste leer."); window.location.href = `shortcuts://run-shortcut?name=AtelierEinkaufsliste&input=text&text=${encodeURIComponent(l)}`; }
+function exportSingleToAppleReminders() { const f = currentServings / (currentRecipe.base_servings || 4); const l = (currentRecipe.ingredients || []).map(i => `${fmtNum((i.amount || 0) * f)} ${i.unit || ''} ${i.name}`.trim()).join("\n"); window.location.href = `shortcuts://run-shortcut?name=AtelierEinkaufsliste&input=text&text=${encodeURIComponent(l)}`; }
+function renderCategoriesManage() { document.getElementById("categories-manage-list").innerHTML = state.categories.map(c => `<div class="shop-item"><span>${c.name}</span><div style="display:flex; gap:0.5rem;"><button class="secondary-btn" onclick="renameCategory('${c.id}')">Umbenennen</button><button class="danger-btn" onclick="deleteCategory('${c.id}')">Löschen</button></div></div>`).join(""); }
+async function createCategory() { const inp = document.getElementById("new-cat-name"), name = inp.value.trim(); if (!name) return; const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); if (state.user) { const { data, error } = await sb.from("categories").insert({ name, slug }).select().single(); if (error) return alert(error.message); state.categories.push(data); } else { state.categories.push({ id: crypto.randomUUID(), name, slug }); saveLocalState(); } inp.value = ""; renderAll(); }
+async function renameCategory(id) { const c = state.categories.find(x => x.id === id), n = prompt("Neuer Name:", c.name); if (!n || !n.trim()) return; c.name = n.trim(); if (state.user) await sb.from("categories").update({ name: c.name }).eq("id", id); else saveLocalState(); renderAll(); }
+async function deleteCategory(id) { if (!confirm("Löschen?")) return; state.categories = state.categories.filter(x => x.id !== id); if (state.user) await sb.from("categories").delete().eq("id", id); else saveLocalState(); renderAll(); }
+function openImportModal() { document.getElementById("import-modal").classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function switchImportTab(mode) { importMode = mode; document.getElementById("tab-text").classList.toggle("active", mode === "text"); document.getElementById("tab-url").classList.toggle("active", mode === "url"); document.getElementById("import-text-pane").style.display = mode === "text" ? "block" : "none"; document.getElementById("import-url-pane").style.display = mode === "url" ? "block" : "none"; }
+async function runAIImport() {
+  const apiKey = localStorage.getItem("ac_gemini_key"), status = document.getElementById("import-status");
+  if (!apiKey) return (status.textContent = "Bitte Gemini API-Key in den Einstellungen hinterlegen.");
+  let inputContent = "";
+  if (importMode === "text") { inputContent = document.getElementById("import-raw-text").value.trim(); if (!inputContent) return (status.textContent = "Bitte Text einfügen."); }
+  else {
+    const url = document.getElementById("import-url-input").value.trim(); if (!url) return (status.textContent = "Bitte URL eingeben.");
+    status.textContent = "Lade Rezept-URL...";
+    try { const resp = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)); inputContent = (await resp.text()).replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").slice(0, 18000); }
+    catch { return (status.textContent = "URL blockiert. Bitte Text im Tab 'Reiner Text' einfügen."); }
+  }
+  status.textContent = "KI analysiert Rezept & EU-Nährwerte...";
+  const catList = state.categories.map(c => c.name).join(", ");
+  const prompt = `Extrahiere als reines JSON: {"title":"","summary":"","image_url":"","base_servings":4,"prep_minutes":15,"cook_minutes":20,"kcal_per_serving":400,"protein_g":15,"carbs_eu_g":40,"fiber_g":5,"fat_g":12,"category_names":[],"ingredients":[{"amount":200,"unit":"g","name":""}],"steps":[{"title":"","timer_minutes":0,"text":""}]}. Regeln: 1) carbs_eu_g = EU verwertbare Kohlenhydrate (Net Carbs, ohne Ballaststoffe). 2) In steps.text JEDE Zutat als {{Menge:Einheit:Zutat}} schreiben. 3) Kategorien aus: [${catList}]. Text:\n${inputContent}`;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }) });
+    const data = await res.json(), raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) throw new Error(data.error?.message || "Keine Antwort.");
+    const parsed = JSON.parse(raw);
+    const catIds = (parsed.category_names || []).map(n => state.categories.find(c => c.name.toLowerCase() === n.toLowerCase())?.id).filter(Boolean);
+    const newRec = { id: crypto.randomUUID(), ...parsed, category_ids: catIds };
+    await persistRecipe(newRec, true); status.textContent = ""; closeModal("import-modal"); openRecipe(newRec.id);
+  } catch (e) { status.textContent = "Fehler: " + e.message; }
+}
+function openRecipeEditorById(id) { openRecipeEditor(state.recipes.find(r => r.id === id)); }
+function openRecipeEditor(r) {
+  editingRecipeId = r ? r.id : null;
+  document.getElementById("ed-title").value = r?.title || ""; document.getElementById("ed-summary").value = r?.summary || "";
+  document.getElementById("ed-img").value = r?.image_url || ""; document.getElementById("ed-servings").value = r?.base_servings || 4;
+  document.getElementById("ed-kcal").value = r?.kcal_per_serving || ""; document.getElementById("ed-protein").value = r?.protein_g || "";
+  document.getElementById("ed-carbs").value = r?.carbs_eu_g || ""; document.getElementById("ed-fat").value = r?.fat_g || "";
+  document.getElementById("ed-ingredients").value = (r?.ingredients || []).map(i => `${i.amount} | ${i.unit} | ${i.name}`).join("\n");
+  document.getElementById("ed-steps").value = (r?.steps || []).map(s => `${s.title || ''} | ${s.timer_minutes || 0} | ${s.text}`).join("\n");
+  const activeCats = new Set(r?.category_ids || []);
+  document.getElementById("ed-categories").innerHTML = state.categories.map(c => `<label class="cat-pill"><input type="checkbox" value="${c.id}" ${activeCats.has(c.id) ? 'checked' : ''} /> ${c.name}</label>`).join("");
+  document.getElementById("editor-modal").classList.add("open");
+}
+async function saveRecipeEditor() {
+  const catIds = [...document.querySelectorAll("#ed-categories input:checked")].map(el => el.value);
+  const ingredients = document.getElementById("ed-ingredients").value.split("\n").filter(Boolean).map(l => { const [a, u, n] = l.split("|").map(s => s.trim()); return { amount: parseFloat((a || "0").replace(",", ".")), unit: u || "", name: n || "" }; });
+  const steps = document.getElementById("ed-steps").value.split("\n").filter(Boolean).map(l => { const [t, m, txt] = l.split("|").map(s => s.trim()); return { title: t || "", timer_minutes: parseInt(m || "0", 10), text: txt || t || "" }; });
+  const rec = { id: editingRecipeId || crypto.randomUUID(), title: document.getElementById("ed-title").value.trim() || "Unbenannt", summary: document.getElementById("ed-summary").value.trim(), image_url: document.getElementById("ed-img").value.trim(), base_servings: parseFloat(document.getElementById("ed-servings").value) || 4, kcal_per_serving: parseInt(document.getElementById("ed-kcal").value) || null, protein_g: parseFloat(document.getElementById("ed-protein").value) || null, carbs_eu_g: parseFloat(document.getElementById("ed-carbs").value) || null, fat_g: parseFloat(document.getElementById("ed-fat").value) || null, ingredients, steps, category_ids: catIds };
+  await persistRecipe(rec, !editingRecipeId); closeModal("editor-modal"); openRecipe(rec.id);
+}
+async function persistRecipe(rec, isNew) {
+  if (isNew) state.recipes.unshift(rec); else state.recipes = state.recipes.map(x => x.id === rec.id ? rec : x);
+  if (state.user) { const { category_ids, ...dbRec } = rec; await sb.from("recipes").upsert(dbRec); await sb.from("recipe_categories").delete().eq("recipe_id", rec.id); if (category_ids.length) await sb.from("recipe_categories").insert(category_ids.map(cid => ({ recipe_id: rec.id, category_id: cid }))); }
+  else saveLocalState();
+  renderAll();
+}
+async function deleteRecipe(id) { if (!confirm("Löschen?")) return; state.recipes = state.recipes.filter(r => r.id !== id); if (state.user) await sb.from("recipes").delete().eq("id", id); else saveLocalState(); showView("dashboard"); }
+function openSettingsModal() { document.getElementById("settings-modal").classList.add("open"); }
+function saveSettings() { localStorage.setItem("ac_gemini_key", document.getElementById("gemini-key-input").value.trim()); closeModal("settings-modal"); }
+function updateAuthUI() { document.getElementById("auth-status-text").textContent = state.user ? `Verbunden mit Supabase (${state.user.email})` : "Status: Lokaler Modus"; }
+async function signInSupabase() { const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("auth-email").value.trim(), password: document.getElementById("auth-password").value }); if (error) return alert(error.message); state.user = data.user; updateAuthUI(); await loadFromSupabase(); alert("Angemeldet!"); }
+async function signUpSupabase() { const { error } = await sb.auth.signUp({ email: document.getElementById("auth-email").value.trim(), password: document.getElementById("auth-password").value }); if (error) return alert(error.message); alert("Registriert! Bitte E-Mail bestätigen."); }
+async function signOutSupabase() { await sb.auth.signOut(); state.user = null; updateAuthUI(); }
+async function syncShoppingToSupabase() { if (!state.user) return; await sb.from("shopping_list_items").delete().neq("id", "00000000-0000-0000-0000-000000000000"); if (state.shoppingList.length) await sb.from("shopping_list_items").insert(state.shoppingList); }
+init();
+</script>
+</body>
+</html>
