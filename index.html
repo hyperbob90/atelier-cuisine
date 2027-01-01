@@ -2,627 +2,439 @@
 <html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Reyhun's Cuisine" />
   <meta name="theme-color" content="#F7F4EE" id="meta-theme-color" />
+  <meta name="description" content="Reyhun's Cuisine — Moderne Familien-Kochhilfe mit Wochenplan, EU-Nährwerten, KI-Rezeptimport, Multi-Timer und Einkaufsliste" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>Reyhun’s Cuisine — Kochhilfe</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #F7F4EE; --card: #FFFFFF; --elev: #EFECE4; --border: #E2DDD3;
-      --text: #1B1917; --muted: #6E6A63; --copper: #B8734A; --copper-bg: #F9F0EA;
-      --firuzeh: #177E89; --btn-bg: #177E89; --btn-text: #FFFFFF; --danger: #B3403A;
-      --shadow: 0 8px 30px rgba(27, 25, 23, 0.05);
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    [data-theme="dark"] {
-      --bg: #111314; --card: #191C1E; --elev: #222629; --border: #2E3438;
-      --text: #F3EFEA; --muted: #9BA3A8; --copper: #D4916A; --copper-bg: #29201B;
-      --firuzeh: #2AA3B0; --btn-bg: #D4916A; --btn-text: #111314; --danger: #E06C65;
-      --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; transition: background 0.25s ease, color 0.25s ease; min-height: 100dvh; padding-bottom: calc(4.8rem + var(--safe-bottom)); }
-    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.01em; }
-    header { position: sticky; top: 0; z-index: 40; background: var(--card); border-bottom: 1px solid var(--border); padding: calc(0.7rem + var(--safe-top)) 1.25rem 0.7rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }
-    .brand { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; color: var(--copper); }
-    .nav-links { display: flex; gap: 1.15rem; align-items: center; }
-    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.9rem; cursor: pointer; font-weight: 500; min-height: 44px; padding: 0 0.25rem; }
-    .nav-btn.active, .nav-btn:hover { color: var(--firuzeh); }
-    .header-actions { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
-    .pill-btn, .primary-btn, .secondary-btn, .danger-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
-    .pill-btn { border: 1px solid var(--border); background: var(--elev); color: var(--text); padding: 0 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 500; }
-    .pill-btn.active-wake { background: var(--copper-bg); border-color: var(--copper); color: var(--copper); font-weight: 600; }
-    .primary-btn { background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-bg); padding: 0 1.05rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; }
-    .secondary-btn { background: var(--elev); color: var(--text); border: 1px solid var(--border); padding: 0 0.95rem; border-radius: 10px; font-size: 0.85rem; font-weight: 500; }
-    .danger-btn { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 0 0.85rem; border-radius: 10px; font-size: 0.82rem; }
-
-    .mobile-tabbar { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; background: var(--card); border-top: 1px solid var(--border); padding: 0.35rem 0.25rem calc(0.35rem + var(--safe-bottom)); justify-content: space-around; align-items: center; }
-    .tab-item { background: none; border: none; color: var(--muted); font-size: 0.76rem; font-weight: 500; min-height: 44px; min-width: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-    .tab-item.active { color: var(--firuzeh); font-weight: 700; }
-
-    main { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; align-items: center; }
-    .search-input, .field input, .field textarea, select { font-size: 16px !important; border: 1px solid var(--border); background: var(--card); color: var(--text); font-family: inherit; }
-    .search-input { flex: 1; min-width: 200px; min-height: 44px; padding: 0.6rem 1rem; border-radius: 12px; }
-    .category-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.35rem; }
-    .cat-pill { min-height: 38px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.83rem; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.3rem; }
-    .cat-pill.selected { background: var(--firuzeh); border-color: var(--firuzeh); color: #fff; font-weight: 500; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
-    .card.multi-selected { border: 2px solid var(--copper); }
-    .card-img { height: 185px; background: var(--elev); background-size: cover; background-position: center; position: relative; cursor: pointer; }
-    .card-fav-btn { position: absolute; top: 10px; left: 10px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .card-fav-btn.is-fav { color: var(--copper); border-color: var(--copper); }
-    .card-select-badge { position: absolute; top: 10px; right: 10px; min-height: 34px; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0 0.7rem; border-radius: 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
-    .card.multi-selected .card-select-badge { background: var(--copper); color: #fff; border-color: var(--copper); }
-    .card-body { padding: 1.1rem; flex: 1; display: flex; flex-direction: column; gap: 0.45rem; }
-    .card-title { font-size: 1.35rem; font-weight: 700; cursor: pointer; line-height: 1.2; }
-    .card-meta { font-size: 0.82rem; color: var(--muted); }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-    .tag { font-size: 0.73rem; padding: 0.2rem 0.55rem; border-radius: 6px; background: var(--elev); color: var(--muted); }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0.7rem; border-top: 1px solid var(--border); font-size: 0.84rem; }
-
-    .detail-grid { display: grid; grid-template-columns: 365px 1fr; gap: 1.5rem; align-items: start; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.35rem; box-shadow: var(--shadow); }
-    .detail-photo { width: 100%; height: 220px; border-radius: 12px; object-fit: cover; background: var(--elev); margin-bottom: 1rem; }
-    .nutri-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45rem; margin: 0.9rem 0; }
-    .nutri-box { background: var(--elev); border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.3rem; text-align: center; }
-    .nutri-val { font-size: 0.94rem; font-weight: 600; color: var(--text); }
-    .nutri-lbl { font-size: 0.7rem; color: var(--muted); }
-    .scaler { display: flex; align-items: center; justify-content: space-between; background: var(--copper-bg); border: 1px solid var(--copper); border-radius: 12px; padding: 0.55rem 0.9rem; margin: 1rem 0; }
-    .scaler-controls { display: flex; align-items: center; gap: 0.65rem; }
-    .scaler-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--copper); background: var(--card); color: var(--copper); font-size: 1.25rem; font-weight: 700; cursor: pointer; }
-    .ing-list { list-style: none; margin: 0.75rem 0 1.25rem; }
-    .ing-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.48rem 0; border-bottom: 1px dashed var(--border); font-size: 0.94rem; cursor: pointer; }
-    .ing-list li.checked-ing span { text-decoration: line-through; color: var(--muted); }
-    .ing-qty { font-weight: 600; color: var(--copper); min-width: 78px; }
-    .notes-box { background: var(--copper-bg); border-left: 3px solid var(--copper); border-radius: 8px; padding: 0.75rem 0.9rem; margin: 0.9rem 0; font-size: 0.88rem; }
-
-    .step-card { border: 1px solid var(--border); background: var(--elev); border-radius: 14px; padding: 1.15rem 1.25rem; margin-bottom: 0.9rem; }
-    .step-card.active { background: var(--copper-bg); border: 1.5px solid var(--copper); }
-    .step-card.done { opacity: 0.62; }
-    .step-num { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em; color: var(--firuzeh); text-transform: uppercase; }
-    .step-title { font-size: 1.25rem; font-weight: 700; margin: 0.35rem 0; }
-    .step-text { font-size: 1rem; line-height: 1.65; }
-    .inline-qty { color: var(--copper); font-weight: 600; background: rgba(184,115,74,0.14); padding: 0.08rem 0.35rem; border-radius: 5px; }
-    .step-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.95rem; }
-
-    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
-    .day-card { background: var(--elev); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
-    .day-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; color: var(--firuzeh); }
-    .day-select { width: 100%; min-height: 40px; padding: 0.4rem 0.6rem; border-radius: 8px; }
-
-    #timer-bar { position: fixed; bottom: calc(4.8rem + var(--safe-bottom)); right: 1rem; z-index: 60; background: var(--card); border: 1.5px solid var(--copper); border-radius: 14px; padding: 0.75rem 1rem; box-shadow: var(--shadow); display: none; align-items: center; gap: 0.85rem; }
-    #timer-display { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 700; color: var(--copper); }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 80; display: none; align-items: center; justify-content: center; padding: 1rem; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 18px; max-width: 680px; width: 100%; max-height: 88dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1.35rem; }
-    .modal h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
-    .tabs { display: flex; gap: 0.45rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
-    .tab-btn { min-height: 40px; padding: 0 0.9rem; border-radius: 8px; border: none; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.84rem; }
-    .tab-btn.active { background: var(--copper-bg); color: var(--copper); }
-    .field { margin-bottom: 0.9rem; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
-    .field input, .field textarea { width: 100%; padding: 0.65rem 0.85rem; border-radius: 10px; background: var(--bg); }
-    .field textarea { min-height: 95px; resize: vertical; }
-    .img-picker-box { border: 1px solid var(--border); background: var(--elev); border-radius: 12px; padding: 0.85rem; margin-bottom: 0.9rem; }
-    .img-preview { width: 100%; height: 150px; border-radius: 10px; object-fit: cover; background: var(--card); border: 1px dashed var(--border); margin-top: 0.6rem; display: none; }
-    .shop-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.4rem; border-bottom: 1px solid var(--border); min-height: 48px; }
-    .shop-item.checked span { text-decoration: line-through; color: var(--muted); }
-
-    @media (max-width: 820px) { .detail-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 640px) {
-      .nav-links { display: none; }
-      .mobile-tabbar { display: flex; }
-      header { padding: calc(0.6rem + var(--safe-top)) 0.9rem 0.6rem; }
-      .brand { font-size: 1.2rem; }
-      .header-actions .pill-btn { padding: 0 0.6rem; font-size: 0.74rem; min-height: 36px; }
-      .header-actions .primary-btn { padding: 0 0.75rem; font-size: 0.76rem; min-height: 36px; }
-      main { padding: 1rem 1rem 2rem; }
-      .category-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 0.35rem; }
-      .grid { grid-template-columns: 1fr; }
-    }
-    @media print { header, .mobile-tabbar, .no-print, #timer-bar { display: none !important; } body { background: #fff; color: #000; padding: 0; } .panel { box-shadow: none; border: none; } }
-  </style>
 </head>
 <body>
 <header class="no-print">
-  <div class="brand" onclick="showView('dashboard')">Reyhun’s Cuisine</div>
-  <nav class="nav-links">
-    <button class="nav-btn active" id="nav-dashboard" onclick="showView('dashboard')">Rezepte</button>
-    <button class="nav-btn" id="nav-planner" onclick="showView('planner')">Wochenplan</button>
-    <button class="nav-btn" id="nav-shopping" onclick="showView('shopping')">Einkaufsliste (<span id="shop-count">0</span>)</button>
-    <button class="nav-btn" id="nav-categories" onclick="showView('categories')">Kategorien</button>
+  <div class="brand-wrap">
+    <button type="button" class="brand" id="brand-btn">Reyhun’s Cuisine</button>
+    <span class="status-dot" id="sync-dot" title="Status: Lokaler Modus" aria-label="Verbindungsstatus"></span>
+  </div>
+  <nav class="nav-links" aria-label="Hauptnavigation">
+    <button type="button" class="nav-btn active" id="nav-dashboard" data-view="dashboard">Rezepte</button>
+    <button type="button" class="nav-btn" id="nav-planner" data-view="planner">Wochenplan</button>
+    <button type="button" class="nav-btn" id="nav-shopping" data-view="shopping">Einkaufsliste (<span id="shop-count">0</span>)</button>
+    <button type="button" class="nav-btn" id="nav-categories" data-view="categories">Kategorien</button>
   </nav>
   <div class="header-actions">
-    <button class="pill-btn" id="wake-btn" onclick="toggleWakeLock()">Kochmodus: AUS</button>
-    <button class="pill-btn" id="theme-btn" onclick="toggleTheme()">Dunkel</button>
-    <button class="pill-btn" onclick="openSettingsModal()">Login / KI</button>
-    <button class="primary-btn" onclick="openImportModal()">Rezeptimport</button>
+    <button type="button" class="pill-btn" id="wake-btn" aria-pressed="false">Kochmodus: AUS</button>
+    <button type="button" class="pill-btn" id="theme-btn">Dunkel</button>
+    <button type="button" class="pill-btn" id="settings-open-btn">Login / KI</button>
+    <button type="button" class="primary-btn" id="import-open-btn">Rezeptimport</button>
   </div>
 </header>
 
+<div id="offline-banner" class="offline-banner" style="display:none;" role="status">
+  Offline-Modus — du siehst deinen lokalen Zwischenspeicher. Änderungen werden bei Verbindung synchronisiert.
+</div>
+
 <main>
-  <section id="view-dashboard">
+  <!-- Dashboard -->
+  <section id="view-dashboard" aria-label="Rezeptübersicht">
     <div class="toolbar">
-      <input type="text" id="search-input" class="search-input" placeholder="Suche nach Gericht, Zutat..." oninput="renderDashboard()" />
-      <button class="secondary-btn" id="fav-filter-btn" onclick="toggleFavFilter()">★ Favoriten</button>
-      <button class="secondary-btn" id="multi-export-btn" onclick="addSelectedToShoppingList()" style="display:none;">Zur Liste (<span id="multi-count">0</span>)</button>
-      <button class="secondary-btn" onclick="openRecipeEditor(null)">+ Neu</button>
+      <label for="search-input" class="sr-only">Rezepte durchsuchen</label>
+      <input type="search" id="search-input" class="search-input" placeholder="Suche nach Gericht, Zutat, Kategorie oder Notiz..." />
+      <label for="sort-select" class="sr-only">Sortierung</label>
+      <select id="sort-select" class="sort-select" title="Sortieren">
+        <option value="newest">Neueste zuerst</option>
+        <option value="fastest">Schnellste zuerst</option>
+        <option value="rating">Beste Bewertung</option>
+        <option value="most_cooked">Meistgekocht</option>
+        <option value="kcal">Wenigste kcal</option>
+        <option value="carbs">Wenigste KH (EU)</option>
+        <option value="title">A–Z</option>
+      </select>
+      <button type="button" class="secondary-btn" id="multi-export-btn" style="display:none;">Zur Liste (<span id="multi-count">0</span>)</button>
+      <button type="button" class="secondary-btn" id="new-recipe-btn">+ Neu</button>
     </div>
-    <div class="category-bar" id="category-filter-bar"></div>
+    <div class="filter-row">
+      <button type="button" class="pill-btn" id="fav-filter-btn" aria-pressed="false">★ Favoriten</button>
+      <button type="button" class="pill-btn" id="quick-filter-btn" aria-pressed="false">⚡ ≤ 25 Min.</button>
+      <button type="button" class="pill-btn" id="lowcarb-filter-btn" aria-pressed="false">Low-KH (≤ 20 g)</button>
+      <button type="button" class="pill-btn" id="random-recipe-btn">🎲 Zufallsidee</button>
+      <button type="button" class="pill-btn" id="fridge-open-btn">🧊 Resteverwertung</button>
+    </div>
+    <div class="category-bar" id="category-filter-bar" role="group" aria-label="Kategorien"></div>
     <div class="grid" id="recipe-grid"></div>
   </section>
 
-  <section id="view-planner" style="display:none;">
+  <!-- Weekly Planner -->
+  <section id="view-planner" style="display:none;" aria-label="Familien-Wochenplan">
     <div class="panel">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.25rem;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:1rem;">
         <div>
-          <h2 style="font-size:1.75rem;">Familien-Wochenplan</h2>
-          <p style="font-size:0.84rem; color:var(--muted);">Plane Mo–So und erzeuge per 1 Klick die gesamte Wocheneinkaufsliste</p>
+          <h1 style="font-size:1.85rem;">Familien-Wochenplan</h1>
+          <p style="font-size:0.84rem; color:var(--muted);">Plane Frühstück, Mittag &amp; Abend inklusive Portionen — synchronisiert über alle Geräte.</p>
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="primary-btn" onclick="exportWeekToShoppingList()">Ganze Woche zur Einkaufsliste</button>
-          <button class="danger-btn" onclick="clearWeekPlan()">Plan leeren</button>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="secondary-btn" id="planner-autofill-btn">🎲 Lücken füllen</button>
+          <button type="button" class="primary-btn" id="planner-export-btn">Woche zur Einkaufsliste</button>
+          <button type="button" class="danger-btn" id="planner-clear-btn">Plan leeren</button>
         </div>
       </div>
+      <div class="week-summary" id="week-summary"></div>
       <div class="week-grid" id="week-grid"></div>
     </div>
   </section>
 
-  <section id="view-detail" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; gap:0.5rem;" class="no-print">
-      <button class="secondary-btn" onclick="showView('dashboard')">← Zurück</button>
-      <div style="display:flex; gap:0.5rem;">
-        <button class="secondary-btn" onclick="openRecipeEditor(currentRecipe)">Bearbeiten</button>
-        <button class="danger-btn" onclick="deleteRecipe(currentRecipe.id)">Löschen</button>
+  <!-- Recipe Detail -->
+  <section id="view-detail" style="display:none;" aria-label="Rezeptdetails">
+    <div class="detail-topbar no-print">
+      <button type="button" class="secondary-btn" data-view="dashboard">← Zurück</button>
+      <div class="detail-actions">
+        <button type="button" class="secondary-btn" id="detail-fav-btn">☆ Favorit</button>
+        <button type="button" class="primary-btn" id="detail-cook-btn">Vollbild-Kochmodus</button>
+        <button type="button" class="secondary-btn" id="detail-print-btn">Drucken</button>
+        <button type="button" class="secondary-btn" id="detail-edit-btn">Bearbeiten</button>
+        <button type="button" class="danger-btn" id="detail-delete-btn">Löschen</button>
       </div>
     </div>
     <div class="detail-grid" id="detail-content"></div>
   </section>
 
-  <section id="view-shopping" style="display:none;">
+  <!-- Shopping List -->
+  <section id="view-shopping" style="display:none;" aria-label="Familien-Einkaufsliste">
     <div class="panel">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.1rem;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:1rem;">
         <div>
-          <h2 style="font-size:1.75rem;">Familien-Einkaufsliste</h2>
-          <p style="font-size:0.84rem; color:var(--muted);">Summierte Zutaten aus einzelnen Gerichten oder dem Wochenplan</p>
+          <h1 style="font-size:1.85rem;">Familien-Einkaufsliste</h1>
+          <p style="font-size:0.84rem; color:var(--muted);">Intelligent zusammengefasste Mengen (z. B. g/kg, ml/l) — gruppiert nach Supermarkt-Abteilung.</p>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;" class="no-print">
-          <button class="primary-btn" onclick="exportToAppleReminders()">Apple Erinnerungen</button>
-          <button class="secondary-btn" onclick="copyShoppingList()">Kopieren</button>
-          <button class="secondary-btn" onclick="window.print()">PDF</button>
-          <button class="danger-btn" onclick="clearShoppingList()">Leeren</button>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;" class="no-print">
+          <button type="button" class="primary-btn" id="shop-reminders-btn">Apple Erinnerungen</button>
+          <button type="button" class="secondary-btn" id="shop-copy-btn">Kopieren</button>
+          <button type="button" class="secondary-btn" id="shop-print-btn">PDF</button>
+          <button type="button" class="secondary-btn" id="shop-clear-checked-btn">Erledigte löschen</button>
+          <button type="button" class="danger-btn" id="shop-clear-all-btn">Alle leeren</button>
         </div>
       </div>
+
+      <form id="shop-add-form" class="shop-add-form no-print">
+        <label for="shop-add-name" class="sr-only">Artikelname</label>
+        <input type="text" id="shop-add-name" class="shop-name-input" placeholder="Eigenen Eintrag hinzufügen (z. B. Milch, Zewa)..." required />
+        <label for="shop-add-amount" class="sr-only">Menge</label>
+        <input type="text" inputmode="decimal" id="shop-add-amount" placeholder="Menge" />
+        <label for="shop-add-unit" class="sr-only">Einheit</label>
+        <input type="text" id="shop-add-unit" placeholder="Einheit" list="unit-suggestions" />
+        <label for="shop-add-aisle" class="sr-only">Abteilung</label>
+        <select id="shop-add-aisle"></select>
+        <button type="submit" class="primary-btn shop-submit-btn">+ Hinzufügen</button>
+      </form>
+      <datalist id="unit-suggestions">
+        <option value="g"></option><option value="kg"></option><option value="ml"></option><option value="l"></option>
+        <option value="Stk."></option><option value="EL"></option><option value="TL"></option><option value="Bund"></option>
+        <option value="Dose"></option><option value="Packung"></option>
+      </datalist>
+
+      <div class="shop-controls no-print">
+        <label style="display:inline-flex; align-items:center; gap:0.45rem; cursor:pointer;">
+          <input type="checkbox" id="shop-group-toggle" checked style="width:18px; height:18px; accent-color:var(--firuzeh);" />
+          <span>Nach Abteilung gruppieren</span>
+        </label>
+        <span id="shop-summary-text" style="color:var(--muted);"></span>
+      </div>
+
       <div id="shopping-list-container"></div>
     </div>
   </section>
 
-  <section id="view-categories" style="display:none;">
+  <!-- Categories -->
+  <section id="view-categories" style="display:none;" aria-label="Kategorien verwalten">
     <div class="panel" style="max-width:720px; margin:0 auto;">
-      <h2 style="font-size:1.75rem; margin-bottom:0.4rem;">Kategorien verwalten</h2>
+      <h1 style="font-size:1.85rem; margin-bottom:0.35rem;">Kategorien verwalten</h1>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:1rem;">Kategorien anlegen, umbenennen oder löschen.</p>
-      <div style="display:flex; gap:0.5rem; margin-bottom:1.1rem;">
-        <input type="text" id="new-cat-name" class="search-input" placeholder="Neue Kategorie..." />
-        <button class="primary-btn" onclick="createCategory()">+</button>
-      </div>
+      <form id="cat-create-form" style="display:flex; gap:0.5rem; margin-bottom:1.1rem;">
+        <label for="new-cat-name" class="sr-only">Neue Kategorie</label>
+        <input type="text" id="new-cat-name" class="search-input" placeholder="Neue Kategorie..." required />
+        <button type="submit" class="primary-btn">+</button>
+      </form>
       <div id="categories-manage-list"></div>
     </div>
   </section>
 </main>
 
-<nav class="mobile-tabbar no-print">
-  <button class="tab-item active" id="mnav-dashboard" onclick="showView('dashboard')">Rezepte</button>
-  <button class="tab-item" id="mnav-planner" onclick="showView('planner')">Woche</button>
-  <button class="tab-item" id="mnav-shopping" onclick="showView('shopping')">Liste (<span id="mshop-count">0</span>)</button>
-  <button class="tab-item" id="mnav-categories" onclick="showView('categories')">Kategorien</button>
+<nav class="mobile-tabbar no-print" aria-label="Mobile Navigation">
+  <button type="button" class="tab-item active" id="mnav-dashboard" data-view="dashboard"><span class="tab-ico">📖</span><span>Rezepte</span></button>
+  <button type="button" class="tab-item" id="mnav-planner" data-view="planner"><span class="tab-ico">📅</span><span>Woche</span></button>
+  <button type="button" class="tab-item" id="mnav-shopping" data-view="shopping"><span class="tab-ico">🛒</span><span>Liste (<span id="mshop-count">0</span>)</span></button>
+  <button type="button" class="tab-item" id="mnav-categories" data-view="categories"><span class="tab-ico">🏷️</span><span>Kategorien</span></button>
 </nav>
 
-<div id="timer-bar" class="no-print">
-  <div><div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase;" id="timer-label">Timer</div><div id="timer-display">00:00</div></div>
-  <button class="secondary-btn" onclick="toggleTimerPause()" id="timer-pause-btn">Pause</button>
-  <button class="danger-btn" onclick="stopTimer()">✕</button>
-</div>
+<!-- Multi-Timer Dock -->
+<div id="timer-dock" class="no-print" role="region" aria-label="Laufende Timer"></div>
 
-<div class="modal-backdrop" id="import-modal">
-  <div class="modal">
-    <h2>Rezeptimport</h2>
-    <div class="tabs">
-      <button class="tab-btn active" id="tab-text" onclick="switchImportTab('text')">Reiner Text</button>
-      <button class="tab-btn" id="tab-url" onclick="switchImportTab('url')">Rezept-Link</button>
-    </div>
-    <div id="import-text-pane"><div class="field"><label>Rezepttext einfügen</label><textarea id="import-raw-text" placeholder="Zutaten und Schritte hier einfügen..."></textarea></div></div>
-    <div id="import-url-pane" style="display:none;"><div class="field"><label>Rezept-URL (z. B. Chefkoch)</label><input type="url" id="import-url-input" placeholder="https://www.chefkoch.de/rezepte/..." /></div></div>
-    <div id="import-status" style="font-size:0.85rem; color:var(--copper); margin-bottom:0.75rem;"></div>
-    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-      <button class="secondary-btn" onclick="closeModal('import-modal')">Abbrechen</button>
-      <button class="primary-btn" onclick="runAIImport()">Analysieren & Speichern</button>
+<!-- Accessible Toast Region (popover="manual") -->
+<div id="toast-region" class="toast-region" role="region" aria-label="Benachrichtigungen"></div>
+<p class="sr-only">Bildschirmleser-Benachrichtigungen</p>
+<div id="aria-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Import Dialog -->
+<dialog id="import-modal" closedby="any" aria-labelledby="import-modal-title">
+  <div class="modal-header">
+    <h1 id="import-modal-title">Rezeptimport</h1>
+    <button type="button" class="icon-btn" data-close-dialog="import-modal" aria-label="Schließen">✕</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" role="tab" id="tab-text" data-import-tab="text" aria-selected="true">Reiner Text</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-url" data-import-tab="url" aria-selected="false">Rezept-Link</button>
+    <button type="button" class="tab-btn" role="tab" id="tab-photo" data-import-tab="photo" aria-selected="false">Foto / Screenshot</button>
+  </div>
+  <div id="import-text-pane">
+    <div class="field">
+      <label for="import-raw-text">Rezepttext einfügen (US-Einheiten wie cups/°F werden automatisch umgerechnet)</label>
+      <textarea id="import-raw-text" placeholder="Zutaten und Zubereitungsschritte hier einfügen..."></textarea>
     </div>
   </div>
-</div>
+  <div id="import-url-pane" style="display:none;">
+    <div class="field">
+      <label for="import-url-input">Rezept-URL (z. B. Chefkoch, Eat Smarter, Lecker)</label>
+      <input type="url" id="import-url-input" placeholder="https://www.chefkoch.de/rezepte/..." />
+      <p class="form-hint">Liest strukturiertes JSON-LD (Schema.org) &amp; das Originalfoto direkt über die Supabase Edge Function aus.</p>
+    </div>
+  </div>
+  <div id="import-photo-pane" style="display:none;">
+    <div class="field">
+      <label for="import-photo-file">Kochbuchseite, Notiz oder Screenshot auswählen / fotografieren</label>
+      <input type="file" id="import-photo-file" accept="image/*" />
+      <p class="form-hint">Nutzt Gemini Vision zum Auslesen von Zutaten, Schritten &amp; Nährwerten.</p>
+      <img id="import-photo-preview" class="img-preview" alt="Vorschau des Rezeptfotos" />
+    </div>
+  </div>
+  <div id="import-status" class="status-msg" role="status"></div>
+  <div class="modal-footer">
+    <button type="button" class="secondary-btn" data-close-dialog="import-modal">Abbrechen</button>
+    <button type="button" class="primary-btn" id="run-import-btn">Analysieren &amp; Speichern</button>
+  </div>
+</dialog>
 
-<div class="modal-backdrop" id="settings-modal">
-  <div class="modal">
-    <h2>Einstellungen & Familien-Sync</h2>
-    <div class="field"><label>Gemini API-Key (lokal im Browser gespeichert)</label><input type="password" id="gemini-key-input" placeholder="AIza..." /></div>
-    <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;">
-    <h3 style="font-size:1.25rem; margin-bottom:0.4rem;">Supabase Familienaccount</h3>
-    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;" id="auth-status-text">Status: Lokaler Modus</p>
-    <div class="field"><label>E-Mail</label><input type="email" id="auth-email" placeholder="familie@beispiel.de" /></div>
-    <div class="field"><label>Passwort</label><input type="password" id="auth-password" placeholder="••••••••" /></div>
+<!-- Fridge / Resteverwertung Dialog -->
+<dialog id="fridge-modal" closedby="any" aria-labelledby="fridge-modal-title">
+  <div class="modal-header">
+    <h1 id="fridge-modal-title">Was ist im Kühlschrank?</h1>
+    <button type="button" class="icon-btn" data-close-dialog="fridge-modal" aria-label="Schließen">✕</button>
+  </div>
+  <div class="field">
+    <label for="fridge-input">Zutaten eingeben (kommagetrennt)</label>
+    <input type="text" id="fridge-input" placeholder="z. B. Linsen, Zucchini, Joghurt, Knoblauch" />
+  </div>
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <button type="button" class="secondary-btn" id="fridge-match-btn">Eigene Rezepte finden</button>
+    <button type="button" class="primary-btn" id="fridge-ai-btn">✨ KI-Idee generieren</button>
+  </div>
+  <div id="fridge-status" class="status-msg" style="margin-top:0.65rem;" role="status"></div>
+  <div id="fridge-results"></div>
+  <div class="modal-footer">
+    <button type="button" class="secondary-btn" data-close-dialog="fridge-modal">Schließen</button>
+  </div>
+</dialog>
+
+<!-- Settings, Auth, Pantry & Backup Dialog -->
+<dialog id="settings-modal" closedby="any" aria-labelledby="settings-modal-title">
+  <div class="modal-header">
+    <h1 id="settings-modal-title">Einstellungen &amp; Familien-Sync</h1>
+    <button type="button" class="icon-btn" data-close-dialog="settings-modal" aria-label="Schließen">✕</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" role="tab" data-settings-tab="account" id="stab-account" aria-selected="true">Account &amp; KI</button>
+    <button type="button" class="tab-btn" role="tab" data-settings-tab="kitchen" id="stab-kitchen" aria-selected="false">Küche &amp; Export</button>
+    <button type="button" class="tab-btn" role="tab" data-settings-tab="backup" id="stab-backup" aria-selected="false">Backup</button>
+  </div>
+
+  <div id="settings-pane-account">
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.75rem;" id="auth-status-text">Status: Lokaler Modus</p>
+    <div class="field"><label for="auth-email">E-Mail</label><input type="email" id="auth-email" autocomplete="email" placeholder="familie@beispiel.de" /></div>
+    <div class="field"><label for="auth-password">Passwort</label><input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••••" /></div>
     <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
-      <button class="primary-btn" onclick="signInSupabase()">Anmelden</button>
-      <button class="secondary-btn" onclick="signUpSupabase()">Registrieren</button>
-      <button class="danger-btn" onclick="signOutSupabase()">Abmelden</button>
+      <button type="button" class="primary-btn" id="auth-signin-btn">Anmelden</button>
+      <button type="button" class="secondary-btn" id="auth-signup-btn">Registrieren</button>
+      <button type="button" class="danger-btn" id="auth-signout-btn">Abmelden</button>
     </div>
-    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-      <button class="secondary-btn" onclick="closeModal('settings-modal')">Schließen</button>
-      <button class="primary-btn" onclick="saveSettings()">Speichern</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="editor-modal">
-  <div class="modal">
-    <h2 id="editor-title">Rezept bearbeiten</h2>
-    <div class="field"><label>Titel</label><input type="text" id="ed-title" /></div>
-    <div class="field"><label>Kurzübersicht</label><textarea id="ed-summary" style="min-height:60px;"></textarea></div>
-    <div class="field"><label>Familien-Notiz (z. B. „Weniger scharf für die Kinder“)</label><input type="text" id="ed-notes" placeholder="Optionale persönliche Notiz..." /></div>
-    <div class="img-picker-box">
-      <label style="display:block; font-size:0.82rem; font-weight:600; color:var(--muted); margin-bottom:0.5rem;">Rezeptfoto (Hochladen, Link oder KI-Bildersuche)</label>
-      <div class="tabs" style="margin-bottom:0.65rem;">
-        <button type="button" class="tab-btn active" id="img-tab-upload" onclick="switchImgTab('upload')">Hochladen</button>
-        <button type="button" class="tab-btn" id="img-tab-link" onclick="switchImgTab('link')">Link</button>
-        <button type="button" class="tab-btn" id="img-tab-ai" onclick="switchImgTab('ai')">KI-Suche</button>
-      </div>
-      <div id="img-pane-upload"><input type="file" id="ed-img-file" accept="image/*" onchange="handleImageUpload(event)" style="width:100%;" /></div>
-      <div id="img-pane-link" style="display:none;"><input type="url" id="ed-img" placeholder="https://..." oninput="updateImgPreview(this.value)" /></div>
-      <div id="img-pane-ai" style="display:none;">
-        <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="primary-btn" onclick="runAIImageSearch()">Foto per KI suchen</button>
-          <span id="ai-img-status" style="font-size:0.8rem; color:var(--copper);"></span>
-        </div>
-      </div>
-      <img id="ed-img-preview" class="img-preview" alt="Vorschau" />
-    </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
-      <div class="field"><label>Basis-Portionen</label><input type="number" id="ed-servings" value="4" min="1" /></div>
-      <div class="field"><label>kcal / Portion</label><input type="number" id="ed-kcal" /></div>
-    </div>
-    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem;">
-      <div class="field"><label>Protein (g)</label><input type="number" id="ed-protein" /></div>
-      <div class="field"><label>KH EU (g)</label><input type="number" id="ed-carbs" /></div>
-      <div class="field"><label>Fett (g)</label><input type="number" id="ed-fat" /></div>
-    </div>
-    <div class="field"><label>Kategorien (mehrere wählbar)</label><div id="ed-categories" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div></div>
-    <div class="field"><label>Zutaten (Menge | Einheit | Name)</label><textarea id="ed-ingredients"></textarea></div>
-    <div class="field"><label>Schritte (Titel | Minuten-Timer | Text mit {{Menge:Einheit:Zutat}})</label><textarea id="ed-steps"></textarea></div>
-    <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-      <button class="secondary-btn" onclick="closeModal('editor-modal')">Abbrechen</button>
-      <button class="primary-btn" onclick="saveRecipeEditor()">Speichern</button>
+    <hr class="divider" />
+    <div class="field">
+      <label for="gemini-key-input">Optionaler lokaler Gemini API-Key (Fallback)</label>
+      <input type="password" id="gemini-key-input" placeholder="AIza..." />
+      <p class="form-hint">Wenn <code>GEMINI_API_KEY</code> in den Supabase Edge Function Secrets hinterlegt ist, funktioniert die KI für die ganze Familie automatisch ohne eigenen Key im Browser.</p>
     </div>
   </div>
-</div>
 
-<script>
-if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
-const SUPABASE_URL = "https://xlqryelwfomdraqxecgv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ytipEZjbm5AkFfEDYjSzTw_8Bzc79zT";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+  <div id="settings-pane-kitchen" style="display:none;">
+    <div class="field">
+      <label for="pantry-basics-input">Vorrats-Basics (werden beim Export optional übersprungen)</label>
+      <textarea id="pantry-basics-input" style="min-height:76px;" placeholder="Salz, Pfeffer, Wasser, Olivenöl"></textarea>
+    </div>
+    <div class="field">
+      <label style="display:inline-flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:500; color:var(--text);">
+        <input type="checkbox" id="skip-pantry-toggle" style="width:18px; height:18px; accent-color:var(--firuzeh);" />
+        <span>Vorrats-Basics beim Hinzufügen zur Einkaufsliste automatisch überspringen</span>
+      </label>
+    </div>
+    <div class="field">
+      <label for="shortcut-name-input">Apple-Kurzbefehl Name (für „Apple Erinnerungen“)</label>
+      <input type="text" id="shortcut-name-input" placeholder="ReyhunsEinkaufsliste" />
+      <p class="form-hint">Tipp für iOS Share-Shortcut: URL-Aufruf <code>?importUrl=[Geteilte URL]</code> öffnet direkt den Rezeptimport.</p>
+    </div>
+  </div>
 
-let state = {
-  user: null, onlyFavorites: false, weekPlan: {}, favorites: new Set(), notes: {},
-  categories: [
-    { id: "c1", name: "Suppen" }, { id: "c2", name: "Beilagen" }, { id: "c3", name: "Kuchen" },
-    { id: "c4", name: "Gebäck" }, { id: "c5", name: "Eis" }, { id: "c6", name: "Reisgerichte" },
-    { id: "c7", name: "Fleischhaltig" }, { id: "c8", name: "Vegetarisch" }, { id: "c9", name: "Frühstück" },
-    { id: "c10", name: "Schnelle Küche" }, { id: "c11", name: "Halal" }, { id: "c12", name: "Kinderfreundlich" }
-  ],
-  recipes: [
-    {
-      id: "demo-1", title: "Türkische Linsensuppe (Mercimek Çorbası)",
-      summary: "Cremige rote Linsensuppe mit feiner Minz-Butter — perfekt für die schnelle Familienküche.",
-      image_url: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80",
-      base_servings: 4, prep_minutes: 10, cook_minutes: 20, kcal_per_serving: 320, protein_g: 16, carbs_eu_g: 44, fiber_g: 8, fat_g: 7,
-      category_ids: ["c1", "c8", "c10", "c12"],
-      ingredients: [
-        { amount: 240, unit: "g", name: "Rote Linsen" }, { amount: 120, unit: "g", name: "Zwiebeln" },
-        { amount: 120, unit: "g", name: "Kartoffeln" }, { amount: 1200, unit: "ml", name: "Gemüsebrühe" },
-        { amount: 40, unit: "g", name: "Butter" }, { amount: 20, unit: "g", name: "Tomatenmark" }, { amount: 2, unit: "TL", name: "Getrocknete Minze" }
-      ],
-      steps: [
-        { title: "Vorbereitung", timer_minutes: 0, text: "Wasche {{240:g:Rote Linsen}} gründlich. Schneide {{120:g:Zwiebeln}} und {{120:g:Kartoffeln}} in Würfel." },
-        { title: "Anbraten & Köcheln", timer_minutes: 15, text: "Erhitze {{20:g:Butter}} und dünste {{120:g:Zwiebeln}} glasig. Rühre {{20:g:Tomatenmark}} ein, gib {{240:g:Rote Linsen}}, {{120:g:Kartoffeln}} und {{1200:ml:Gemüsebrühe}} dazu und köchle 15 Minuten." },
-        { title: "Pürieren & Minz-Butter", timer_minutes: 0, text: "Püriere die Suppe fein. Schmelze {{20:g:Butter}} mit {{2:TL:Getrocknete Minze}} und träufle sie darüber." }
-      ]
-    }
-  ],
-  shoppingList: [], selectedFilterCats: new Set(), multiSelectedRecipes: new Set()
-};
-let currentRecipe = null, currentServings = 4, activeStepIdx = 0, doneSteps = new Set(), checkedIngs = new Set(), wakeLock = null, timerInterval = null, timerSeconds = 0, timerPaused = false, importMode = "text", editingRecipeId = null, editorImageValue = "";
+  <div id="settings-pane-backup" style="display:none;">
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.85rem;">Exportiere alle Rezepte, Kategorien, Wochenplan, Einkaufsliste und Einstellungen als JSON-Datei oder spiele ein Backup ein.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-bottom:1rem;">
+      <button type="button" class="primary-btn" id="backup-export-btn">JSON-Backup herunterladen</button>
+      <label class="secondary-btn" style="cursor:pointer;">
+        JSON-Backup importieren
+        <input type="file" id="backup-import-file" accept="application/json,.json" hidden />
+      </label>
+    </div>
+    <p class="form-hint" id="backup-stats-text"></p>
+  </div>
 
-async function init() {
-  setTheme(localStorage.getItem("ac_theme") || "light");
-  document.getElementById("gemini-key-input").value = localStorage.getItem("ac_gemini_key") || "";
-  loadLocalMeta();
-  const { data } = await sb.auth.getSession();
-  if (data.session) { state.user = data.session.user; updateAuthUI(); await loadFromSupabase(); }
-  else loadLocalState();
-  renderAll();
-}
-function loadLocalMeta() {
-  try {
-    state.weekPlan = JSON.parse(localStorage.getItem("rc_week_plan") || "{}");
-    state.favorites = new Set(JSON.parse(localStorage.getItem("rc_favorites") || "[]"));
-    state.notes = JSON.parse(localStorage.getItem("rc_notes") || "{}");
-  } catch {}
-}
-function saveLocalMeta() {
-  localStorage.setItem("rc_week_plan", JSON.stringify(state.weekPlan));
-  localStorage.setItem("rc_favorites", JSON.stringify([...state.favorites]));
-  localStorage.setItem("rc_notes", JSON.stringify(state.notes));
-}
-function loadLocalState() {
-  const s = localStorage.getItem("ac_local_state");
-  if (s) { const p = JSON.parse(s); if (p.categories) state.categories = p.categories; if (p.recipes) state.recipes = p.recipes; if (p.shoppingList) state.shoppingList = p.shoppingList; }
-}
-function saveLocalState() { localStorage.setItem("ac_local_state", JSON.stringify({ categories: state.categories, recipes: state.recipes, shoppingList: state.shoppingList })); }
-async function loadFromSupabase() {
-  if (!state.user) return;
-  const { data: cats } = await sb.from("categories").select("*").order("name");
-  const { data: recs } = await sb.from("recipes").select("*, recipe_categories(category_id)").order("created_at", { ascending: false });
-  const { data: shop } = await sb.from("shopping_list_items").select("*").order("created_at");
-  if (cats) state.categories = cats;
-  if (recs) state.recipes = recs.map(r => ({ ...r, category_ids: (r.recipe_categories || []).map(rc => rc.category_id) }));
-  if (shop) state.shoppingList = shop;
-  renderAll();
-}
-function setTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  localStorage.setItem("ac_theme", t);
-  document.getElementById("theme-btn").textContent = t === "light" ? "Dunkel" : "Hell";
-  document.getElementById("meta-theme-color").setAttribute("content", t === "light" ? "#F7F4EE" : "#111314");
-}
-function toggleTheme() { setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"); }
-async function toggleWakeLock() {
-  const btn = document.getElementById("wake-btn");
-  if (wakeLock) { await wakeLock.release(); wakeLock = null; btn.textContent = "Kochmodus: AUS"; btn.classList.remove("active-wake"); }
-  else {
-    try {
-      if ("wakeLock" in navigator) {
-        wakeLock = await navigator.wakeLock.request("screen");
-        wakeLock.addEventListener("release", () => { wakeLock = null; btn.textContent = "Kochmodus: AUS"; btn.classList.remove("active-wake"); });
-        btn.textContent = "Kochmodus: AN"; btn.classList.add("active-wake");
-      } else alert("Screen Wake Lock wird von diesem Browser nicht unterstützt.");
-    } catch (e) { alert("Kochmodus-Fehler: " + e.message); }
-  }
-}
-function showView(v) {
-  ["dashboard", "planner", "detail", "shopping", "categories"].forEach(id => {
-    document.getElementById("view-" + id).style.display = (id === v) ? "block" : "none";
-    const nav = document.getElementById("nav-" + id); if (nav) nav.classList.toggle("active", id === v);
-    const mnav = document.getElementById("mnav-" + id); if (mnav) mnav.classList.toggle("active", id === v);
-  });
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  if (v === "dashboard") renderDashboard();
-  if (v === "planner") renderPlanner();
-  if (v === "shopping") renderShoppingList();
-  if (v === "categories") renderCategoriesManage();
-}
-function renderAll() {
-  const openCount = state.shoppingList.filter(i => !i.checked).length;
-  document.getElementById("shop-count").textContent = openCount;
-  document.getElementById("mshop-count").textContent = openCount;
-  renderDashboard(); renderPlanner(); renderShoppingList(); renderCategoriesManage();
-}
-function toggleFavFilter() {
-  state.onlyFavorites = !state.onlyFavorites;
-  document.getElementById("fav-filter-btn").style.borderColor = state.onlyFavorites ? "var(--copper)" : "var(--border)";
-  document.getElementById("fav-filter-btn").style.color = state.onlyFavorites ? "var(--copper)" : "var(--text)";
-  renderDashboard();
-}
-function toggleFavorite(id) { state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id); saveLocalMeta(); renderDashboard(); }
-function renderDashboard() {
-  document.getElementById("category-filter-bar").innerHTML = `<button class="cat-pill ${state.selectedFilterCats.size === 0 ? 'selected' : ''}" onclick="clearCatFilter()">Alle (${state.recipes.length})</button>` +
-    state.categories.map(c => `<button class="cat-pill ${state.selectedFilterCats.has(c.id) ? 'selected' : ''}" onclick="toggleCatFilter('${c.id}')">${c.name}</button>`).join("");
-  const q = (document.getElementById("search-input").value || "").toLowerCase();
-  const filtered = state.recipes.filter(r =>
-    (!state.onlyFavorites || state.favorites.has(r.id)) &&
-    (!q || r.title.toLowerCase().includes(q) || (r.summary || "").toLowerCase().includes(q) || (r.ingredients || []).some(i => i.name.toLowerCase().includes(q))) &&
-    (state.selectedFilterCats.size === 0 || [...state.selectedFilterCats].every(cid => (r.category_ids || []).includes(cid)))
-  );
-  document.getElementById("multi-export-btn").style.display = state.multiSelectedRecipes.size > 0 ? "inline-flex" : "none";
-  document.getElementById("multi-count").textContent = state.multiSelectedRecipes.size;
-  document.getElementById("recipe-grid").innerHTML = filtered.map(r => {
-    const sel = state.multiSelectedRecipes.has(r.id), fav = state.favorites.has(r.id);
-    const catNames = (r.category_ids || []).map(cid => state.categories.find(c => c.id === cid)?.name).filter(Boolean);
-    return `<div class="card ${sel ? 'multi-selected' : ''}"><div class="card-img" style="background-image:url('${r.image_url || ''}')" onclick="openRecipe('${r.id}')"><button class="card-fav-btn ${fav ? 'is-fav' : ''}" onclick="event.stopPropagation(); toggleFavorite('${r.id}')">${fav ? '★' : '☆'}</button><button class="card-select-badge" onclick="event.stopPropagation(); toggleMultiSelect('${r.id}')">${sel ? '✓ Liste' : '+ Liste'}</button></div><div class="card-body"><div class="card-title serif" onclick="openRecipe('${r.id}')">${r.title}</div><div class="card-meta">${(r.prep_minutes || 0) + (r.cook_minutes || 0)} Min. • ${r.kcal_per_serving || '–'} kcal • ${r.carbs_eu_g ?? '–'} g KH (EU)</div><div class="card-tags">${catNames.map(n => `<span class="tag">${n}</span>`).join("")}</div><div class="card-footer"><span style="color:var(--firuzeh); cursor:pointer; font-weight:600;" onclick="openRecipe('${r.id}')">Öffnen →</span><span style="color:var(--muted); cursor:pointer;" onclick="openRecipeEditorById('${r.id}')">Bearbeiten</span></div></div></div>`;
-  }).join("") || `<p style="color:var(--muted);">Keine Rezepte gefunden.</p>`;
-}
-function toggleCatFilter(id) { state.selectedFilterCats.has(id) ? state.selectedFilterCats.delete(id) : state.selectedFilterCats.add(id); renderDashboard(); }
-function clearCatFilter() { state.selectedFilterCats.clear(); renderDashboard(); }
-function toggleMultiSelect(id) { state.multiSelectedRecipes.has(id) ? state.multiSelectedRecipes.delete(id) : state.multiSelectedRecipes.add(id); renderDashboard(); }
+  <div class="modal-footer">
+    <button type="button" class="secondary-btn" data-close-dialog="settings-modal">Schließen</button>
+    <button type="button" class="primary-btn" id="settings-save-btn">Speichern</button>
+  </div>
+</dialog>
 
-function renderPlanner() {
-  const opts = `<option value="">— Kein Gericht —</option>` + state.recipes.map(r => `<option value="${r.id}">${r.title}</option>`).join("");
-  document.getElementById("week-grid").innerHTML = DAYS.map(day => {
-    const p = state.weekPlan[day] || {};
-    return `<div class="day-card"><div class="day-title">${day}</div>
-      <label style="font-size:0.78rem; color:var(--muted);">Mittagessen</label>
-      <select class="day-select" onchange="setDayPlan('${day}','lunch',this.value)">${opts.replace(`value="${p.lunch || ''}"`, `value="${p.lunch || ''}" selected`)}</select>
-      <label style="font-size:0.78rem; color:var(--muted);">Abendessen</label>
-      <select class="day-select" onchange="setDayPlan('${day}','dinner',this.value)">${opts.replace(`value="${p.dinner || ''}"`, `value="${p.dinner || ''}" selected`)}</select>
-    </div>`;
-  }).join("");
-}
-function setDayPlan(day, slot, recId) { if (!state.weekPlan[day]) state.weekPlan[day] = {}; state.weekPlan[day][slot] = recId; saveLocalMeta(); }
-function clearWeekPlan() { state.weekPlan = {}; saveLocalMeta(); renderPlanner(); }
-function exportWeekToShoppingList() {
-  let count = 0;
-  DAYS.forEach(day => { const p = state.weekPlan[day] || {}; [p.lunch, p.dinner].forEach(rid => { const r = state.recipes.find(x => x.id === rid); if (r) { mergeIntoShoppingList((r.ingredients || []).map(i => ({ name: i.name, amount: i.amount || 0, unit: i.unit || "" }))); count++; } }); });
-  if (!count) return alert("Bitte wähle zuerst mindestens ein Gericht im Wochenplan aus.");
-  showView("shopping");
-}
+<!-- Recipe Editor Dialog -->
+<dialog id="editor-modal" closedby="closerequest" aria-labelledby="editor-title">
+  <div class="modal-header">
+    <h1 id="editor-title">Rezept bearbeiten</h1>
+    <button type="button" class="icon-btn" data-close-dialog="editor-modal" aria-label="Schließen">✕</button>
+  </div>
+  <div class="field"><label for="ed-title">Titel</label><input type="text" id="ed-title" /></div>
+  <div class="field"><label for="ed-summary">Kurzübersicht</label><textarea id="ed-summary" style="min-height:60px;"></textarea></div>
+  <div class="field-grid-2">
+    <div class="field"><label for="ed-notes">Familien-Notiz</label><input type="text" id="ed-notes" placeholder="z. B. Weniger scharf für die Kinder" /></div>
+    <div class="field"><label for="ed-source-url">Quell-URL (optional)</label><input type="url" id="ed-source-url" placeholder="https://..." /></div>
+  </div>
 
-function fmtNum(n) { return (Math.round(n * 10) / 10).toString().replace(".", ","); }
-function scaleInlineText(text, factor) { return (text || "").replace(/\{\{([\d.,]+):([^:]*):([^}]+)\}\}/g, (_, amt, unit, name) => `<span class="inline-qty">${fmtNum(parseFloat(amt.replace(",", ".")) * factor)}${unit ? ' ' + unit : ''} ${name}</span>`); }
-function openRecipe(id) { currentRecipe = state.recipes.find(r => r.id === id); if (!currentRecipe) return; currentServings = currentRecipe.base_servings || 4; activeStepIdx = 0; doneSteps = new Set(); checkedIngs = new Set(); renderDetail(); showView("detail"); }
-function toggleCheckedIng(idx) { checkedIngs.has(idx) ? checkedIngs.delete(idx) : checkedIngs.add(idx); renderDetail(); }
-function renderDetail() {
-  const r = currentRecipe, factor = currentServings / (r.base_servings || 4);
-  const catNames = (r.category_ids || []).map(cid => state.categories.find(c => c.id === cid)?.name).filter(Boolean);
-  const note = state.notes[r.id] || "";
-  document.getElementById("detail-content").innerHTML = `<div class="panel">${r.image_url ? `<img src="${r.image_url}" class="detail-photo" alt="${r.title}" />` : ''}<h1 style="font-size:1.85rem; margin-bottom:0.35rem;">${r.title}</h1><div style="font-size:0.82rem; color:var(--firuzeh); margin-bottom:0.75rem;">${catNames.join("  •  ")}</div><p style="font-size:0.92rem; color:var(--muted);">${r.summary || ''}</p>${note ? `<div class="notes-box"><strong>Familien-Notiz:</strong> ${note}</div>` : ''}<div style="font-size:0.74rem; color:var(--muted); margin-top:1rem;">Nährwerte pro Portion (EU-Standard, verwertbare KH)</div><div class="nutri-grid"><div class="nutri-box"><div class="nutri-val">${r.kcal_per_serving ?? '–'}</div><div class="nutri-lbl">kcal</div></div><div class="nutri-box"><div class="nutri-val">${r.protein_g ?? '–'} g</div><div class="nutri-lbl">Protein</div></div><div class="nutri-box"><div class="nutri-val">${r.carbs_eu_g ?? '–'} g</div><div class="nutri-lbl">KH (EU)</div></div><div class="nutri-box"><div class="nutri-val">${r.fat_g ?? '–'} g</div><div class="nutri-lbl">Fett</div></div></div><div class="scaler no-print"><span style="font-size:0.92rem; font-weight:600;">Portionen</span><div class="scaler-controls"><button class="scaler-btn" onclick="changeServings(-1)">−</button><span style="font-weight:700; color:var(--copper); min-width:60px; text-align:center;">${currentServings} Pers.</span><button class="scaler-btn" onclick="changeServings(1)">+</button></div></div><h3 style="font-size:1.25rem; margin-top:1rem;">Zutaten (antippen zum Abhaken)</h3><ul class="ing-list">${(r.ingredients || []).map((i, idx) => `<li class="${checkedIngs.has(idx) ? 'checked-ing' : ''}" onclick="toggleCheckedIng(${idx})"><input type="checkbox" ${checkedIngs.has(idx) ? 'checked' : ''} style="width:18px;height:18px;" /><span class="ing-qty">${fmtNum((i.amount || 0) * factor)} ${i.unit || ''}</span><span>${i.name}</span></li>`).join("")}</ul><div style="display:flex; flex-direction:column; gap:0.55rem;" class="no-print"><button class="primary-btn" onclick="addRecipeToShoppingList(currentRecipe, currentServings)">Zur Einkaufsliste hinzufügen</button><button class="secondary-btn" onclick="exportSingleToAppleReminders()">Direkt an Apple Erinnerungen</button></div></div><div class="panel"><h2 style="font-size:1.75rem; margin-bottom:0.25rem;">Zubereitung</h2><p style="font-size:0.84rem; color:var(--muted); margin-bottom:1.15rem;">Alle Mengen im Text passen sich live an ${currentServings} Personen an.</p>${(r.steps || []).map((s, idx) => `<div class="step-card ${idx === activeStepIdx ? 'active' : ''} ${doneSteps.has(idx) ? 'done' : ''}" onclick="activeStepIdx=${idx}; renderDetail();"><div class="step-num">Schritt ${idx + 1} von ${r.steps.length} ${doneSteps.has(idx) ? '— ERLEDIGT' : ''}</div>${s.title ? `<div class="step-title serif">${s.title}</div>` : ''}<div class="step-text">${scaleInlineText(s.text, factor)}</div><div class="step-actions no-print">${s.timer_minutes > 0 ? `<button class="secondary-btn" onclick="event.stopPropagation(); startTimer(${s.timer_minutes}, '${(s.title || 'Schritt ' + (idx+1)).replace(/'/g, '')}')">Timer (${s.timer_minutes}:00 Min.)</button>` : ''}<button class="primary-btn" onclick="event.stopPropagation(); completeStep(${idx})">${doneSteps.has(idx) ? 'Wieder öffnen' : 'Erledigt →'}</button></div></div>`).join("")}</div>`;
-}
-function changeServings(d) { currentServings = Math.max(1, currentServings + d); renderDetail(); }
-function completeStep(idx) { doneSteps.has(idx) ? doneSteps.delete(idx) : (doneSteps.add(idx), idx + 1 < currentRecipe.steps.length && (activeStepIdx = idx + 1)); renderDetail(); }
-function startTimer(minutes, label) { stopTimer(); timerSeconds = Math.round(minutes * 60); timerPaused = false; document.getElementById("timer-label").textContent = label; document.getElementById("timer-bar").style.display = "flex"; updateTimerDisplay(); timerInterval = setInterval(() => { if (!timerPaused) { timerSeconds--; updateTimerDisplay(); if (timerSeconds <= 0) { stopTimer(); alert("Timer abgelaufen: " + label); } } }, 1000); }
-function updateTimerDisplay() { document.getElementById("timer-display").textContent = `${String(Math.floor(timerSeconds / 60)).padStart(2, "0")}:${String(timerSeconds % 60).padStart(2, "0")}`; }
-function toggleTimerPause() { timerPaused = !timerPaused; document.getElementById("timer-pause-btn").textContent = timerPaused ? "Weiter" : "Pause"; }
-function stopTimer() { clearInterval(timerInterval); document.getElementById("timer-bar").style.display = "none"; }
+  <div class="img-picker-box">
+    <label style="display:block; font-size:0.81rem; font-weight:600; color:var(--muted); margin-bottom:0.45rem;">Rezeptfoto (Supabase Storage Upload, Link oder KI-Suche)</label>
+    <div class="tabs" style="margin-bottom:0.65rem;">
+      <button type="button" class="tab-btn active" id="img-tab-upload" data-img-tab="upload">Hochladen</button>
+      <button type="button" class="tab-btn" id="img-tab-link" data-img-tab="link">Link</button>
+      <button type="button" class="tab-btn" id="img-tab-ai" data-img-tab="ai">KI-Suche</button>
+    </div>
+    <div id="img-pane-upload">
+      <input type="file" id="ed-img-file" accept="image/*" style="width:100%;" />
+      <p class="form-hint" id="img-upload-hint">Wird automatisch optimiert und im eingeloggten Modus in Supabase Storage gespeichert.</p>
+    </div>
+    <div id="img-pane-link" style="display:none;">
+      <input type="url" id="ed-img" placeholder="https://..." style="width:100%;" />
+    </div>
+    <div id="img-pane-ai" style="display:none;">
+      <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="primary-btn" id="ai-img-search-btn">Foto per KI suchen</button>
+        <span id="ai-img-status" style="font-size:0.8rem; color:var(--copper);"></span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.6rem; margin-top:0.5rem;">
+      <img id="ed-img-preview" class="img-preview" alt="Rezeptfoto-Vorschau" style="margin-top:0;" />
+      <button type="button" class="ghost-btn" id="ed-img-clear-btn" style="display:none;">Foto entfernen</button>
+    </div>
+  </div>
 
-function switchImgTab(mode) { ["upload", "link", "ai"].forEach(m => { document.getElementById("img-tab-" + m).classList.toggle("active", m === mode); document.getElementById("img-pane-" + m).style.display = m === mode ? "block" : "none"; }); }
-function updateImgPreview(src) { editorImageValue = src || ""; const prev = document.getElementById("ed-img-preview"); if (editorImageValue) { prev.src = editorImageValue; prev.style.display = "block"; } else prev.style.display = "none"; }
-function handleImageUpload(e) {
-  const file = e.target.files?.[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => { const img = new Image(); img.onload = () => { const scale = Math.min(1, 900 / img.width), c = document.createElement("canvas"); c.width = img.width * scale; c.height = img.height * scale; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); const d = c.toDataURL("image/jpeg", 0.8); document.getElementById("ed-img").value = d; updateImgPreview(d); }; img.src = ev.target.result; };
-  reader.readAsDataURL(file);
-}
-async function runAIImageSearch() {
-  const title = document.getElementById("ed-title").value.trim(), status = document.getElementById("ai-img-status");
-  if (!title) return (status.textContent = "Bitte zuerst Titel eingeben.");
-  status.textContent = "Suche Foto...";
-  let query = title; const apiKey = localStorage.getItem("ac_gemini_key");
-  try {
-    if (apiKey) {
-      const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: `Gib nur 2-3 englische Suchbegriffe für ein Foto dieses Gerichts: ${title}` }] }] }) });
-      const gData = await gRes.json(), q = gData.candidates?.[0]?.content?.parts?.[0]?.text?.trim(); if (q) query = q;
-    }
-    const wRes = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + " food dish")}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`);
-    const wData = await wRes.json(), pages = Object.values(wData.query?.pages || {});
-    const found = pages.map(p => p.imageinfo?.[0]?.thumburl || p.imageinfo?.[0]?.url).find(u => u && /\.(jpg|jpeg|png|webp)/i.test(u));
-    if (found) { document.getElementById("ed-img").value = found; updateImgPreview(found); status.textContent = "Foto gefunden!"; }
-    else status.textContent = "Kein Foto gefunden.";
-  } catch (err) { status.textContent = "Fehler: " + err.message; }
-}
+  <div class="field-grid-3">
+    <div class="field"><label for="ed-servings">Basis-Portionen</label><input type="number" id="ed-servings" value="4" min="0.5" step="0.5" /></div>
+    <div class="field"><label for="ed-prep">Vorbereitung (Min.)</label><input type="number" id="ed-prep" min="0" step="1" /></div>
+    <div class="field"><label for="ed-cook">Kochzeit (Min.)</label><input type="number" id="ed-cook" min="0" step="1" /></div>
+  </div>
+  <div class="field-grid-4">
+    <div class="field"><label for="ed-kcal">kcal / Port.</label><input type="number" id="ed-kcal" min="0" step="1" /></div>
+    <div class="field"><label for="ed-protein">Protein (g)</label><input type="number" id="ed-protein" min="0" step="0.1" /></div>
+    <div class="field"><label for="ed-carbs">KH EU (g)</label><input type="number" id="ed-carbs" min="0" step="0.1" /></div>
+    <div class="field"><label for="ed-fat">Fett (g)</label><input type="number" id="ed-fat" min="0" step="0.1" /></div>
+  </div>
+  <div class="field-grid-2">
+    <div class="field"><label for="ed-fiber">Ballaststoffe (g)</label><input type="number" id="ed-fiber" min="0" step="0.1" /></div>
+    <div class="field">
+      <label for="ed-rating">Familien-Bewertung</label>
+      <select id="ed-rating">
+        <option value="">— Keine —</option>
+        <option value="5">★★★★★ (5)</option>
+        <option value="4">★★★★☆ (4)</option>
+        <option value="3">★★★☆☆ (3)</option>
+        <option value="2">★★☆☆☆ (2)</option>
+        <option value="1">★☆☆☆☆ (1)</option>
+      </select>
+    </div>
+  </div>
 
-function mergeIntoShoppingList(items) {
-  items.forEach(item => {
-    const ex = state.shoppingList.find(s => s.name.toLowerCase() === item.name.toLowerCase() && (s.unit || "") === (item.unit || ""));
-    if (ex) ex.amount = Math.round(((ex.amount || 0) + (item.amount || 0)) * 10) / 10;
-    else state.shoppingList.push({ id: crypto.randomUUID(), name: item.name, amount: Math.round((item.amount || 0) * 10) / 10, unit: item.unit || "", checked: false });
-  });
-  saveLocalState(); syncShoppingToSupabase(); renderAll();
-}
-function addRecipeToShoppingList(r, servings) { const f = servings / (r.base_servings || 4); mergeIntoShoppingList((r.ingredients || []).map(i => ({ name: i.name, amount: (i.amount || 0) * f, unit: i.unit || "" }))); alert("Zur Einkaufsliste hinzugefügt."); }
-function addSelectedToShoppingList() { state.multiSelectedRecipes.forEach(id => { const r = state.recipes.find(x => x.id === id); if (r) addRecipeToShoppingList(r, r.base_servings || 4); }); state.multiSelectedRecipes.clear(); showView("shopping"); }
-function renderShoppingList() {
-  const c = document.getElementById("shopping-list-container");
-  c.innerHTML = state.shoppingList.length ? state.shoppingList.map(i => `<div class="shop-item ${i.checked ? 'checked' : ''}"><label style="display:flex; align-items:center; gap:0.75rem; cursor:pointer;"><input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShopItem('${i.id}')" style="width:20px;height:20px;" /><span><strong style="color:var(--copper);">${i.amount ? fmtNum(i.amount) + ' ' + i.unit : ''}</strong> ${i.name}</span></label><button class="nav-btn no-print" onclick="removeShopItem('${i.id}')">✕</button></div>`).join("") : `<p style="color:var(--muted);">Deine Einkaufsliste ist leer.</p>`;
-}
-function toggleShopItem(id) { const it = state.shoppingList.find(x => x.id === id); if (it) it.checked = !it.checked; saveLocalState(); syncShoppingToSupabase(); renderAll(); }
-function removeShopItem(id) { state.shoppingList = state.shoppingList.filter(x => x.id !== id); saveLocalState(); syncShoppingToSupabase(); renderAll(); }
-function clearShoppingList() { state.shoppingList = []; saveLocalState(); syncShoppingToSupabase(); renderAll(); }
-function formatShoppingLines(list) { return list.filter(i => !i.checked).map(i => `${i.amount ? fmtNum(i.amount) + ' ' + i.unit + ' ' : ''}${i.name}`).join("\n"); }
-function copyShoppingList() { navigator.clipboard.writeText(state.shoppingList.filter(i => !i.checked).map(i => `- [ ] ${i.amount ? fmtNum(i.amount) + ' ' + i.unit + ' ' : ''}${i.name}`).join("\n")); alert("Kopiert!"); }
-function exportToAppleReminders() { const l = formatShoppingLines(state.shoppingList); if (!l) return alert("Liste leer."); window.location.href = `shortcuts://run-shortcut?name=AtelierEinkaufsliste&input=text&text=${encodeURIComponent(l)}`; }
-function exportSingleToAppleReminders() { const f = currentServings / (currentRecipe.base_servings || 4); const l = (currentRecipe.ingredients || []).map(i => `${fmtNum((i.amount || 0) * f)} ${i.unit || ''} ${i.name}`.trim()).join("\n"); window.location.href = `shortcuts://run-shortcut?name=AtelierEinkaufsliste&input=text&text=${encodeURIComponent(l)}`; }
+  <div class="field">
+    <label>Kategorien (mehrere wählbar)</label>
+    <div id="ed-categories" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+  </div>
+  <div class="field">
+    <label for="ed-ingredients">Zutaten (eine pro Zeile: Menge | Einheit | Name)</label>
+    <textarea id="ed-ingredients" placeholder="240 | g | Rote Linsen"></textarea>
+  </div>
+  <div class="field">
+    <label for="ed-steps">Schritte (eine pro Zeile: Titel | Minuten-Timer | Text mit {{Menge:Einheit:Zutat}})</label>
+    <textarea id="ed-steps" placeholder="Vorbereitung | 0 | Wasche {{240:g:Rote Linsen}} gründlich."></textarea>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="secondary-btn" data-close-dialog="editor-modal">Abbrechen</button>
+    <button type="button" class="primary-btn" id="ed-save-btn">Speichern</button>
+  </div>
+</dialog>
 
-function renderCategoriesManage() { document.getElementById("categories-manage-list").innerHTML = state.categories.map(c => `<div class="shop-item"><span>${c.name}</span><div style="display:flex; gap:0.5rem;"><button class="secondary-btn" onclick="renameCategory('${c.id}')">Umbenennen</button><button class="danger-btn" onclick="deleteCategory('${c.id}')">Löschen</button></div></div>`).join(""); }
-async function createCategory() { const inp = document.getElementById("new-cat-name"), name = inp.value.trim(); if (!name) return; const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); if (state.user) { const { data, error } = await sb.from("categories").insert({ name, slug }).select().single(); if (error) return alert(error.message); state.categories.push(data); } else { state.categories.push({ id: crypto.randomUUID(), name, slug }); saveLocalState(); } inp.value = ""; renderAll(); }
-async function renameCategory(id) { const c = state.categories.find(x => x.id === id), n = prompt("Neuer Name:", c.name); if (!n || !n.trim()) return; c.name = n.trim(); if (state.user) await sb.from("categories").update({ name: c.name }).eq("id", id); else saveLocalState(); renderAll(); }
-async function deleteCategory(id) { if (!confirm("Löschen?")) return; state.categories = state.categories.filter(x => x.id !== id); if (state.user) await sb.from("categories").delete().eq("id", id); else saveLocalState(); renderAll(); }
+<!-- Fullscreen Cook Mode Dialog -->
+<dialog id="cook-modal" class="cook-fullscreen" aria-labelledby="cook-recipe-title">
+  <div class="modal-header" style="margin-bottom:0.25rem;">
+    <h1 id="cook-recipe-title" style="font-size:1.35rem; color:var(--copper);">Kochmodus</h1>
+    <div style="display:flex; align-items:center; gap:0.45rem;">
+      <button type="button" class="pill-btn" id="cook-servings-badge"></button>
+      <button type="button" class="icon-btn" data-close-dialog="cook-modal" aria-label="Kochmodus schließen">✕</button>
+    </div>
+  </div>
+  <div class="cook-progress-track"><div class="cook-progress-fill" id="cook-progress-fill"></div></div>
+  <div class="cook-stage" id="cook-stage"></div>
+  <div class="cook-nav-footer">
+    <button type="button" class="secondary-btn" id="cook-prev-btn">← Zurück</button>
+    <div id="cook-center-actions" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+    <button type="button" class="primary-btn" id="cook-next-btn">Weiter →</button>
+  </div>
+</dialog>
 
-function openImportModal() { document.getElementById("import-modal").classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-function switchImportTab(mode) { importMode = mode; document.getElementById("tab-text").classList.toggle("active", mode === "text"); document.getElementById("tab-url").classList.toggle("active", mode === "url"); document.getElementById("import-text-pane").style.display = mode === "text" ? "block" : "none"; document.getElementById("import-url-pane").style.display = mode === "url" ? "block" : "none"; }
-async function runAIImport() {
-  const apiKey = localStorage.getItem("ac_gemini_key"), status = document.getElementById("import-status");
-  if (!apiKey) return (status.textContent = "Bitte Gemini API-Key unter 'Login / KI' hinterlegen.");
-  let inputContent = "";
-  if (importMode === "text") { inputContent = document.getElementById("import-raw-text").value.trim(); if (!inputContent) return (status.textContent = "Bitte Text einfügen."); }
-  else {
-    const url = document.getElementById("import-url-input").value.trim(); if (!url) return (status.textContent = "Bitte URL eingeben.");
-    status.textContent = "Lade Rezept-URL...";
-    try {
-      const ef = await fetch(`${SUPABASE_URL}/functions/v1/import-recipe`, { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY }, body: JSON.stringify({ url }) });
-      if (ef.ok) inputContent = await ef.text(); else throw new Error("Fallback");
-    } catch {
-      try { const resp = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url)); inputContent = (await resp.text()).replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").slice(0, 18000); }
-      catch { return (status.textContent = "URL blockiert. Bitte Text im Tab 'Reiner Text' einfügen."); }
-    }
-  }
-  status.textContent = "KI analysiert Rezept & EU-Nährwerte...";
-  const catList = state.categories.map(c => c.name).join(", ");
-  const prompt = `Extrahiere als reines JSON: {"title":"","summary":"","image_url":"","base_servings":4,"prep_minutes":15,"cook_minutes":20,"kcal_per_serving":400,"protein_g":15,"carbs_eu_g":40,"fiber_g":5,"fat_g":12,"category_names":[],"ingredients":[{"amount":200,"unit":"g","name":""}],"steps":[{"title":"","timer_minutes":0,"text":""}]}. Regeln: 1) carbs_eu_g = EU verwertbare Kohlenhydrate (Net Carbs, ohne Ballaststoffe). 2) In steps.text JEDE Zutat als {{Menge:Einheit:Zutat}} schreiben. 3) Kategorien aus: [${catList}]. Text:\n${inputContent}`;
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }) });
-    const data = await res.json(), raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!raw) throw new Error(data.error?.message || "Keine Antwort.");
-    const parsed = JSON.parse(raw);
-    const catIds = (parsed.category_names || []).map(n => state.categories.find(c => c.name.toLowerCase() === n.toLowerCase())?.id).filter(Boolean);
-    const newRec = { id: crypto.randomUUID(), ...parsed, category_ids: catIds };
-    await persistRecipe(newRec, true); status.textContent = ""; closeModal("import-modal"); openRecipe(newRec.id);
-  } catch (e) { status.textContent = "Fehler: " + e.message; }
-}
+<!-- Accessible Confirm Dialog -->
+<dialog id="confirm-modal" class="dialog-sm" closedby="closerequest" aria-labelledby="confirm-title">
+  <h1 id="confirm-title" style="font-size:1.45rem; margin-bottom:0.45rem;">Bestätigen</h1>
+  <p id="confirm-message" style="font-size:0.94rem; color:var(--muted); margin-bottom:1.15rem;"></p>
+  <form method="dialog" style="display:flex; justify-content:flex-end; gap:0.55rem;">
+    <button type="submit" class="secondary-btn" value="cancel" autofocus>Abbrechen</button>
+    <button type="submit" class="danger-btn" value="ok" id="confirm-ok-btn">Löschen</button>
+  </form>
+</dialog>
 
-function openRecipeEditorById(id) { openRecipeEditor(state.recipes.find(r => r.id === id)); }
-function openRecipeEditor(r) {
-  editingRecipeId = r ? r.id : null;
-  document.getElementById("editor-title").textContent = r ? "Vorlage bearbeiten" : "Neues Rezept anlegen";
-  document.getElementById("ed-title").value = r?.title || ""; document.getElementById("ed-summary").value = r?.summary || "";
-  document.getElementById("ed-notes").value = r ? (state.notes[r.id] || "") : "";
-  document.getElementById("ed-img").value = r?.image_url || ""; document.getElementById("ed-img-file").value = "";
-  document.getElementById("ai-img-status").textContent = "";
-  updateImgPreview(r?.image_url || ""); switchImgTab("upload");
-  document.getElementById("ed-servings").value = r?.base_servings || 4;
-  document.getElementById("ed-kcal").value = r?.kcal_per_serving || ""; document.getElementById("ed-protein").value = r?.protein_g || "";
-  document.getElementById("ed-carbs").value = r?.carbs_eu_g || ""; document.getElementById("ed-fat").value = r?.fat_g || "";
-  document.getElementById("ed-ingredients").value = (r?.ingredients || []).map(i => `${i.amount} | ${i.unit} | ${i.name}`).join("\n");
-  document.getElementById("ed-steps").value = (r?.steps || []).map(s => `${s.title || ''} | ${s.timer_minutes || 0} | ${s.text}`).join("\n");
-  const activeCats = new Set(r?.category_ids || []);
-  document.getElementById("ed-categories").innerHTML = state.categories.map(c => `<label class="cat-pill"><input type="checkbox" value="${c.id}" ${activeCats.has(c.id) ? 'checked' : ''} /> ${c.name}</label>`).join("");
-  document.getElementById("editor-modal").classList.add("open");
-}
-async function saveRecipeEditor() {
-  const catIds = [...document.querySelectorAll("#ed-categories input:checked")].map(el => el.value);
-  const ingredients = document.getElementById("ed-ingredients").value.split("\n").filter(Boolean).map(l => { const [a, u, n] = l.split("|").map(s => s.trim()); return { amount: parseFloat((a || "0").replace(",", ".")), unit: u || "", name: n || "" }; });
-  const steps = document.getElementById("ed-steps").value.split("\n").filter(Boolean).map(l => { const [t, m, txt] = l.split("|").map(s => s.trim()); return { title: t || "", timer_minutes: parseInt(m || "0", 10), text: txt || t || "" }; });
-  const rec = { id: editingRecipeId || crypto.randomUUID(), title: document.getElementById("ed-title").value.trim() || "Unbenannt", summary: document.getElementById("ed-summary").value.trim(), image_url: editorImageValue || document.getElementById("ed-img").value.trim(), base_servings: parseFloat(document.getElementById("ed-servings").value) || 4, kcal_per_serving: parseInt(document.getElementById("ed-kcal").value) || null, protein_g: parseFloat(document.getElementById("ed-protein").value) || null, carbs_eu_g: parseFloat(document.getElementById("ed-carbs").value) || null, fat_g: parseFloat(document.getElementById("ed-fat").value) || null, ingredients, steps, category_ids: catIds };
-  state.notes[rec.id] = document.getElementById("ed-notes").value.trim();
-  saveLocalMeta();
-  await persistRecipe(rec, !editingRecipeId); closeModal("editor-modal"); openRecipe(rec.id);
-}
-async function persistRecipe(rec, isNew) {
-  if (isNew) state.recipes.unshift(rec); else state.recipes = state.recipes.map(x => x.id === rec.id ? rec : x);
-  if (state.user) { const { category_ids, ...dbRec } = rec; await sb.from("recipes").upsert(dbRec); await sb.from("recipe_categories").delete().eq("recipe_id", rec.id); if (category_ids.length) await sb.from("recipe_categories").insert(category_ids.map(cid => ({ recipe_id: rec.id, category_id: cid }))); }
-  else saveLocalState();
-  renderAll();
-}
-async function deleteRecipe(id) { if (!confirm("Löschen?")) return; state.recipes = state.recipes.filter(r => r.id !== id); if (state.user) await sb.from("recipes").delete().eq("id", id); else saveLocalState(); showView("dashboard"); }
+<!-- Accessible Prompt Dialog -->
+<dialog id="prompt-modal" class="dialog-sm" closedby="closerequest" aria-labelledby="prompt-title">
+  <h1 id="prompt-title" style="font-size:1.45rem; margin-bottom:0.65rem;">Eingabe</h1>
+  <form method="dialog" id="prompt-form">
+    <div class="field">
+      <label for="prompt-input" id="prompt-label">Wert</label>
+      <input type="text" id="prompt-input" autofocus />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:0.55rem;">
+      <button type="submit" class="secondary-btn" value="cancel">Abbrechen</button>
+      <button type="submit" class="primary-btn" value="ok">Speichern</button>
+    </div>
+  </form>
+</dialog>
 
-function openSettingsModal() { document.getElementById("settings-modal").classList.add("open"); }
-function saveSettings() { localStorage.setItem("ac_gemini_key", document.getElementById("gemini-key-input").value.trim()); closeModal("settings-modal"); }
-function updateAuthUI() { document.getElementById("auth-status-text").textContent = state.user ? `Verbunden mit Supabase (${state.user.email})` : "Status: Lokaler Modus"; }
-async function signInSupabase() { const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("auth-email").value.trim(), password: document.getElementById("auth-password").value }); if (error) return alert(error.message); state.user = data.user; updateAuthUI(); await loadFromSupabase(); alert("Angemeldet!"); }
-async function signUpSupabase() { const { error } = await sb.auth.signUp({ email: document.getElementById("auth-email").value.trim(), password: document.getElementById("auth-password").value }); if (error) return alert(error.message); alert("Registriert! Bitte E-Mail bestätigen."); }
-async function signOutSupabase() { await sb.auth.signOut(); state.user = null; updateAuthUI(); }
-async function syncShoppingToSupabase() { if (!state.user) return; await sb.from("shopping_list_items").delete().neq("id", "00000000-0000-0000-0000-000000000000"); if (state.shoppingList.length) await sb.from("shopping_list_items").insert(state.shoppingList); }
-init();
-</script>
+<script src="./app.js"></script>
 </body>
 </html>
