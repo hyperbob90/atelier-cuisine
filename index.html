@@ -209,10 +209,10 @@
   </div>
   <div id="import-photo-pane" style="display:none;">
     <div class="field">
-      <label for="import-photo-file">Kochbuchseite, Notiz oder Screenshot auswählen / fotografieren</label>
-      <input type="file" id="import-photo-file" accept="image/*" />
-      <p class="form-hint">Nutzt Gemini Vision zum Auslesen von Zutaten, Schritten &amp; Nährwerten.</p>
-      <img id="import-photo-preview" class="img-preview" alt="Vorschau des Rezeptfotos" />
+      <label for="import-photo-file">Kochbuchseiten, Notizen oder Screenshots auswählen (auch mehrere Bilder gleichzeitig)</label>
+      <input type="file" id="import-photo-file" accept="image/*" multiple />
+      <p class="form-hint">Nutzt Gemini Vision zum Auslesen von Zutaten, Schritten &amp; Nährwerten über alle ausgewählten Bilder.</p>
+      <div id="import-photo-preview-list" class="img-preview-grid"></div>
     </div>
   </div>
   <div id="import-status" class="status-msg" role="status"></div>

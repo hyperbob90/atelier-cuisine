@@ -7,7 +7,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ALLOWED_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-pro"]);
+const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.8-pro"]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -60,9 +60,20 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const model = ALLOWED_MODELS.has(body?.model) ? body.model : "gemini-2.5-flash";
+    const model = ALLOWED_MODELS.has(body?.model) ? body.model : "gemini-3.8-flash";
     const parts: Array<Record<string, unknown>> = [{ text: prompt.slice(0, 40000) }];
-    if (body?.imageBase64 && body?.imageMimeType) {
+    if (Array.isArray(body?.images)) {
+      for (const img of body.images.slice(0, 10)) {
+        if (img?.base64 && img?.mimeType) {
+          parts.push({
+            inlineData: {
+              mimeType: String(img.mimeType),
+              data: String(img.base64),
+            },
+          });
+        }
+      }
+    } else if (body?.imageBase64 && body?.imageMimeType) {
       parts.push({
         inlineData: {
           mimeType: String(body.imageMimeType),

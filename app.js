@@ -136,8 +136,7 @@
     editorImageUrl: "",
     editorPendingBlob: null,
     importMode: "text",
-    importPhotoBase64: "",
-    importPhotoMime: "",
+    importPhotos: [], // [{ base64, mimeType, dataUrl }]
     timers: [], // [{ id, label, endsAt, remainingMs, paused, finished }]
     wakeLock: null,
     wakeRequested: false,
@@ -1631,7 +1630,7 @@
   // =========================================================================
   // Gemini AI Helper (Server Edge Function Proxy -> Local Key Fallback)
   // =========================================================================
-  async function callGemini({ prompt, jsonMode = false, imageBase64 = "", imageMimeType = "" }) {
+  async function callGemini({ prompt, jsonMode = false, images = [] }) {
     // 1. Try authenticated Supabase Edge Function proxy first
     if (state.user) {
       const { data: sessionData } = await sb.auth.getSession();
@@ -1645,7 +1644,7 @@
               "apikey": SUPABASE_KEY,
               "Authorization": `Bearer ${token}`
             },
-            body: JSON.stringify({ prompt, jsonMode, imageBase64, imageMimeType })
+            body: JSON.stringify({ prompt, jsonMode, images })
           });
           if (res.ok) {
             const payload = await res.json();
@@ -1668,14 +1667,16 @@
     }
 
     const parts = [{ text: prompt }];
-    if (imageBase64 && imageMimeType) {
-      parts.push({ inlineData: { mimeType: imageMimeType, data: imageBase64 } });
+    for (const img of images) {
+      if (img?.base64 && img?.mimeType) {
+        parts.push({ inlineData: { mimeType: img.mimeType, data: img.base64 } });
+      }
     }
     const body = { contents: [{ parts }] };
     if (jsonMode) body.generationConfig = { responseMimeType: "application/json" };
 
     const gRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1742,8 +1743,8 @@
         return setImportStatus(`URL konnte nicht geladen werden (${err.message}). Bitte Text im Tab „Reiner Text“ einfügen.`, true);
       }
     } else {
-      if (!state.importPhotoBase64) return setImportStatus("Bitte zuerst ein Rezeptfoto oder einen Screenshot auswählen.", true);
-      inputContent = "Extrahiere das vollständige Rezept aus dem beigefügten Foto/Screenshot.";
+      if (!state.importPhotos.length) return setImportStatus("Bitte zuerst mindestens ein Rezeptfoto oder einen Screenshot auswählen.", true);
+      inputContent = `Extrahiere das vollständige Rezept kombiniert aus den ${state.importPhotos.length} beigefügten Fotos/Screenshots.`;
     }
 
     setImportStatus("KI analysiert Rezept, Einheiten & EU-Nährwerte...");
@@ -1763,8 +1764,7 @@ Eingabe:\n${inputContent}`;
       const raw = await callGemini({
         prompt,
         jsonMode: true,
-        imageBase64: state.importMode === "photo" ? state.importPhotoBase64 : "",
-        imageMimeType: state.importMode === "photo" ? state.importPhotoMime : ""
+        images: state.importMode === "photo" ? state.importPhotos.map((p) => ({ base64: p.base64, mimeType: p.mimeType })) : []
       });
       const parsed = JSON.parse(raw);
       const catIds = (parsed.category_names || [])
@@ -1801,8 +1801,9 @@ Eingabe:\n${inputContent}`;
         setImportStatus("");
         document.getElementById("import-raw-text").value = "";
         document.getElementById("import-url-input").value = "";
-        state.importPhotoBase64 = "";
-        document.getElementById("import-photo-preview").style.display = "none";
+        state.importPhotos = [];
+        document.getElementById("import-photo-preview-list").innerHTML = "";
+        document.getElementById("import-photo-file").value = "";
         closeDialog("import-modal");
         openRecipe(newRec.id);
         showToast("Rezept erfolgreich importiert!", "ok");
@@ -2710,20 +2711,42 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
 
     // Import modal events
     document.getElementById("run-import-btn").addEventListener("click", runAIImport);
+    function renderImportPhotos() {
+      const list = document.getElementById("import-photo-preview-list");
+      list.innerHTML = state.importPhotos
+        .map(
+          (p, idx) => `<div class="img-preview-thumb">
+            <img src="${esc(p.dataUrl)}" alt="Foto ${idx + 1}" />
+            <button type="button" data-remove-import-photo="${idx}" aria-label="Foto ${idx + 1} entfernen">✕</button>
+          </div>`
+        )
+        .join("");
+    }
+    document.getElementById("import-photo-preview-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-import-photo]");
+      if (!btn) return;
+      state.importPhotos.splice(Number(btn.dataset.removeImportPhoto), 1);
+      renderImportPhotos();
+      setImportStatus(state.importPhotos.length ? `${state.importPhotos.length} Foto(s) bereit.` : "");
+    });
     document.getElementById("import-photo-file").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const files = [...(e.target.files || [])];
+      if (!files.length) return;
       try {
-        const { dataUrl } = await compressImageToBlob(file, 1280, 0.85);
-        state.importPhotoBase64 = dataUrl.split(",")[1];
-        state.importPhotoMime = "image/jpeg";
-        const prev = document.getElementById("import-photo-preview");
-        prev.src = dataUrl;
-        prev.style.display = "block";
-        setImportStatus("Foto bereit — klicke auf „Analysieren & Speichern“.");
+        for (const file of files.slice(0, 10 - state.importPhotos.length)) {
+          const { dataUrl } = await compressImageToBlob(file, 1280, 0.85);
+          state.importPhotos.push({
+            base64: dataUrl.split(",")[1],
+            mimeType: "image/jpeg",
+            dataUrl
+          });
+        }
+        renderImportPhotos();
+        setImportStatus(`${state.importPhotos.length} Foto(s) bereit — klicke auf „Analysieren & Speichern“.`);
       } catch (err) {
         setImportStatus(err.message, true);
       }
+      e.target.value = "";
     });
 
     // Fridge modal events
