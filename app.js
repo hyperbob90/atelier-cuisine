@@ -217,10 +217,8 @@
     const safe = safeUrl(url);
     if (!safe) return clocheSvg();
     const { x, y, z } = parseImagePosition(position);
-    const style =
-      z === "contain"
-        ? "object-fit:contain;object-position:center;"
-        : `object-fit:cover;object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%;`;
+    const scale = z === "contain" ? "1" : z;
+    const style = `object-fit:contain;object-position:center;transform:scale(${scale});transform-origin:${x}% ${y}%;`;
     return `<img src="${esc(safe)}" alt="${esc(alt)}" class="${esc(className || "")}" style="${style}" loading="lazy" data-fallback-cloche="1" />`;
   }
 
@@ -1944,21 +1942,15 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
 
   function applyEditorImagePosition(posStr) {
     const { x, y, z } = parseImagePosition(posStr);
+    const scale = z === "contain" ? "1" : z;
     const prev = document.getElementById("ed-img-preview");
     document.getElementById("ed-img-pos-x").value = x;
     document.getElementById("ed-img-pos-y").value = y;
-    document.getElementById("ed-img-zoom").value = z === "contain" ? "1" : z;
-    state.editorImageContain = z === "contain";
-    if (z === "contain") {
-      prev.style.objectFit = "contain";
-      prev.style.objectPosition = "center";
-      prev.style.transform = "none";
-    } else {
-      prev.style.objectFit = "cover";
-      prev.style.objectPosition = `${x}% ${y}%`;
-      prev.style.transform = `scale(${z})`;
-      prev.style.transformOrigin = `${x}% ${y}%`;
-    }
+    document.getElementById("ed-img-zoom").value = scale;
+    prev.style.objectFit = "contain";
+    prev.style.objectPosition = "center";
+    prev.style.transform = `scale(${scale})`;
+    prev.style.transformOrigin = `${x}% ${y}%`;
   }
 
   function updateImgPreview(src) {
