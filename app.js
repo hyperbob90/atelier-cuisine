@@ -1590,30 +1590,30 @@
   // =========================================================================
   function compressImageToBlob(file, maxWidth = 1000, quality = 0.82) {
     return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Datei konnte nicht gelesen werden."));
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onerror = () => reject(new Error("Bildformat wird nicht unterstützt."));
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          canvas.toBlob(
-            (blob) => {
-              if (!blob) return reject(new Error("Bildkomprimierung fehlgeschlagen."));
-              const dataUrl = canvas.toDataURL("image/jpeg", quality);
-              resolve({ blob, dataUrl });
-            },
-            "image/jpeg",
-            quality
-          );
-        };
-        img.src = ev.target.result;
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error("Bildformat wird nicht unterstützt."));
       };
-      reader.readAsDataURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return reject(new Error("Bildkomprimierung fehlgeschlagen."));
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ blob, dataUrl });
+          },
+          "image/jpeg",
+          quality
+        );
+      };
+      img.src = objUrl;
     });
   }
 

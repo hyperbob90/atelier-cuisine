@@ -1,4 +1,4 @@
-const CACHE_NAME = "reyhuns-cuisine-v3";
+const CACHE_NAME = "reyhuns-cuisine-v4";
 const IMAGE_CACHE = "reyhuns-images-v1";
 const APP_ASSETS = [
   "./",
