@@ -1,10 +1,10 @@
-const CACHE_NAME = "reyhuns-cuisine-v4";
+const CACHE_NAME = "reyhuns-cuisine-v5";
 const IMAGE_CACHE = "reyhuns-images-v1";
 const APP_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=5",
+  "./app.js?v=5",
   "./manifest.json",
   "./icon.svg",
   "./icons/apple-touch-icon.png",
