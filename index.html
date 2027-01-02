@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -357,23 +357,28 @@
     </div>
     <div id="ed-img-pos-wrap" style="display:none; margin-top:0.65rem; padding-top:0.65rem; border-top:1px solid var(--border);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
-        <span style="font-size:0.8rem; font-weight:600; color:var(--muted);">Bildausschnitt anpassen</span>
+        <span style="font-size:0.8rem; font-weight:600; color:var(--muted);">Bildausschnitt &amp; Zoom</span>
         <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
-          <button type="button" class="cat-pill" data-pos-preset="50% 20%">Oben</button>
-          <button type="button" class="cat-pill" data-pos-preset="50% 50%">Mitte</button>
-          <button type="button" class="cat-pill" data-pos-preset="50% 80%">Unten</button>
-          <button type="button" class="cat-pill" data-pos-preset="20% 50%">Links</button>
-          <button type="button" class="cat-pill" data-pos-preset="80% 50%">Rechts</button>
+          <button type="button" class="cat-pill" data-pos-preset="50% 50% contain">Ganzes Bild</button>
+          <button type="button" class="cat-pill" data-pos-preset="50% 20% 1">Oben</button>
+          <button type="button" class="cat-pill" data-pos-preset="50% 50% 1">Mitte</button>
+          <button type="button" class="cat-pill" data-pos-preset="50% 80% 1">Unten</button>
+          <button type="button" class="cat-pill" data-pos-preset="20% 50% 1">Links</button>
+          <button type="button" class="cat-pill" data-pos-preset="80% 50% 1">Rechts</button>
         </div>
       </div>
-      <div class="field-grid-2">
-        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.45rem;">
+      <div class="field-grid-3">
+        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.4rem;">
           <span>Horizontal:</span>
           <input type="range" id="ed-img-pos-x" min="0" max="100" value="50" style="flex:1;" />
         </label>
-        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.45rem;">
+        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.4rem;">
           <span>Vertikal:</span>
           <input type="range" id="ed-img-pos-y" min="0" max="100" value="50" style="flex:1;" />
+        </label>
+        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.4rem;">
+          <span>Zoom:</span>
+          <input type="range" id="ed-img-zoom" min="1" max="2.5" step="0.05" value="1" style="flex:1;" />
         </label>
       </div>
     </div>
@@ -469,6 +474,6 @@
   </form>
 </dialog>
 
-<script src="./app.js?v=7"></script>
+<script src="./app.js?v=8"></script>
 </body>
 </html>

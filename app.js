@@ -205,11 +205,23 @@
     </div>`;
   }
 
-  function renderRecipeMedia(url, alt, className, position = "50% 50%") {
+  function parseImagePosition(position) {
+    const m = String(position || "50% 50% 1").trim().match(/^(\d{1,3})%\s+(\d{1,3})%(?:\s+(contain|[\d.]+))?$/);
+    const x = m ? m[1] : "50";
+    const y = m ? m[2] : "50";
+    const z = m?.[3] || "1";
+    return { x, y, z };
+  }
+
+  function renderRecipeMedia(url, alt, className, position = "50% 50% 1") {
     const safe = safeUrl(url);
     if (!safe) return clocheSvg();
-    const pos = /^\d{1,3}%\s+\d{1,3}%$/.test(String(position || "").trim()) ? position.trim() : "50% 50%";
-    return `<img src="${esc(safe)}" alt="${esc(alt)}" class="${esc(className || "")}" style="object-position:${esc(pos)};" loading="lazy" data-fallback-cloche="1" />`;
+    const { x, y, z } = parseImagePosition(position);
+    const style =
+      z === "contain"
+        ? "object-fit:contain;object-position:center;"
+        : `object-fit:cover;object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%;`;
+    return `<img src="${esc(safe)}" alt="${esc(alt)}" class="${esc(className || "")}" style="${style}" loading="lazy" data-fallback-cloche="1" />`;
   }
 
   function formatInlineSteps(text, factor) {
@@ -1931,12 +1943,22 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
   }
 
   function applyEditorImagePosition(posStr) {
-    const m = String(posStr || "50% 50%").match(/^(\d{1,3})%\s+(\d{1,3})%$/);
-    const x = m ? m[1] : "50";
-    const y = m ? m[2] : "50";
+    const { x, y, z } = parseImagePosition(posStr);
+    const prev = document.getElementById("ed-img-preview");
     document.getElementById("ed-img-pos-x").value = x;
     document.getElementById("ed-img-pos-y").value = y;
-    document.getElementById("ed-img-preview").style.objectPosition = `${x}% ${y}%`;
+    document.getElementById("ed-img-zoom").value = z === "contain" ? "1" : z;
+    state.editorImageContain = z === "contain";
+    if (z === "contain") {
+      prev.style.objectFit = "contain";
+      prev.style.objectPosition = "center";
+      prev.style.transform = "none";
+    } else {
+      prev.style.objectFit = "cover";
+      prev.style.objectPosition = `${x}% ${y}%`;
+      prev.style.transform = `scale(${z})`;
+      prev.style.transformOrigin = `${x}% ${y}%`;
+    }
   }
 
   function updateImgPreview(src) {
@@ -2037,6 +2059,7 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
 
     const posX = document.getElementById("ed-img-pos-x").value || "50";
     const posY = document.getElementById("ed-img-pos-y").value || "50";
+    const posZ = state.editorImageContain ? "contain" : (document.getElementById("ed-img-zoom").value || "1");
 
     const rec = {
       id,
@@ -2045,7 +2068,7 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
       family_note: document.getElementById("ed-notes").value.trim(),
       source_url: safeUrl(document.getElementById("ed-source-url").value.trim()),
       image_url: safeUrl(imgUrl),
-      image_position: `${posX}% ${posY}%`,
+      image_position: `${posX}% ${posY}% ${posZ}`,
       base_servings: parseDecimal(document.getElementById("ed-servings").value) || 4,
       prep_minutes: intOrNull(document.getElementById("ed-prep").value),
       cook_minutes: intOrNull(document.getElementById("ed-cook").value),
@@ -2812,12 +2835,15 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
       if (btn) applyEditorImagePosition(btn.dataset.posPreset);
     });
     const syncPosSliders = () => {
+      state.editorImageContain = false;
       const x = document.getElementById("ed-img-pos-x").value;
       const y = document.getElementById("ed-img-pos-y").value;
-      document.getElementById("ed-img-preview").style.objectPosition = `${x}% ${y}%`;
+      const z = document.getElementById("ed-img-zoom").value;
+      applyEditorImagePosition(`${x}% ${y}% ${z}`);
     };
     document.getElementById("ed-img-pos-x").addEventListener("input", syncPosSliders);
     document.getElementById("ed-img-pos-y").addEventListener("input", syncPosSliders);
+    document.getElementById("ed-img-zoom").addEventListener("input", syncPosSliders);
     document.getElementById("ed-delete-btn").addEventListener("click", async () => {
       const id = state.editingRecipeId;
       if (!id) return;
