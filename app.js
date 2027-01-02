@@ -205,10 +205,11 @@
     </div>`;
   }
 
-  function renderRecipeMedia(url, alt, className) {
+  function renderRecipeMedia(url, alt, className, position = "50% 50%") {
     const safe = safeUrl(url);
     if (!safe) return clocheSvg();
-    return `<img src="${esc(safe)}" alt="${esc(alt)}" class="${esc(className || "")}" loading="lazy" data-fallback-cloche="1" />`;
+    const pos = /^\d{1,3}%\s+\d{1,3}%$/.test(String(position || "").trim()) ? position.trim() : "50% 50%";
+    return `<img src="${esc(safe)}" alt="${esc(alt)}" class="${esc(className || "")}" style="object-position:${esc(pos)};" loading="lazy" data-fallback-cloche="1" />`;
   }
 
   function formatInlineSteps(text, factor) {
@@ -797,6 +798,7 @@
       summary: rec.summary || "",
       source_url: safeUrl(rec.source_url) || null,
       image_url: safeUrl(rec.image_url) || null,
+      image_position: rec.image_position || "50% 50%",
       base_servings: Number(rec.base_servings) > 0 ? Number(rec.base_servings) : 4,
       prep_minutes: intOrNull(rec.prep_minutes),
       cook_minutes: intOrNull(rec.cook_minutes),
@@ -1008,7 +1010,7 @@
         const stars = r.rating ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "";
         return `<article class="card ${sel ? "multi-selected" : ""}">
           <div class="card-img-wrap" data-open-recipe="${esc(r.id)}">
-            ${renderRecipeMedia(r.image_url, r.title, "")}
+            ${renderRecipeMedia(r.image_url, r.title, "", r.image_position)}
             <button type="button" class="card-fav-btn ${fav ? "is-fav" : ""}" data-fav-id="${esc(r.id)}" aria-label="${fav ? "Aus Favoriten entfernen" : "Als Favorit markieren"}">${fav ? "★" : "☆"}</button>
             <button type="button" class="card-select-badge" data-multi-id="${esc(r.id)}">${sel ? "✓ Liste" : "+ Liste"}</button>
           </div>
@@ -1191,7 +1193,7 @@
 
     document.getElementById("detail-content").innerHTML = `
       <div class="panel">
-        <div class="detail-photo-wrap">${renderRecipeMedia(r.image_url, r.title, "detail-photo")}</div>
+        <div class="detail-photo-wrap">${renderRecipeMedia(r.image_url, r.title, "detail-photo", r.image_position)}</div>
         <h1 style="font-size:1.9rem; margin-bottom:0.3rem; line-height:1.15;">${esc(r.title)}</h1>
         <div style="font-size:0.82rem; color:var(--firuzeh); margin-bottom:0.65rem;">
           ${esc(catNames.join("  •  "))}
@@ -1790,6 +1792,7 @@ Eingabe:\n${inputContent}`;
         summary: parsed.summary || "",
         source_url: sourceUrl,
         image_url: safeUrl(extractedImage || parsed.image_url),
+        image_position: document.getElementById("import-img-pos")?.value || "50% 50%",
         base_servings: Number(parsed.base_servings) || 4,
         prep_minutes: intOrNull(parsed.prep_minutes),
         cook_minutes: intOrNull(parsed.cook_minutes),
@@ -1927,19 +1930,31 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
     });
   }
 
+  function applyEditorImagePosition(posStr) {
+    const m = String(posStr || "50% 50%").match(/^(\d{1,3})%\s+(\d{1,3})%$/);
+    const x = m ? m[1] : "50";
+    const y = m ? m[2] : "50";
+    document.getElementById("ed-img-pos-x").value = x;
+    document.getElementById("ed-img-pos-y").value = y;
+    document.getElementById("ed-img-preview").style.objectPosition = `${x}% ${y}%`;
+  }
+
   function updateImgPreview(src) {
     const safe = safeUrl(src);
     state.editorImageUrl = safe;
     const prev = document.getElementById("ed-img-preview");
     const clr = document.getElementById("ed-img-clear-btn");
+    const posWrap = document.getElementById("ed-img-pos-wrap");
     if (safe) {
       prev.src = safe;
       prev.style.display = "block";
       clr.style.display = "inline-flex";
+      posWrap.style.display = "block";
     } else {
       prev.removeAttribute("src");
       prev.style.display = "none";
       clr.style.display = "none";
+      posWrap.style.display = "none";
     }
   }
 
@@ -1947,6 +1962,7 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
     state.editingRecipeId = recipe ? recipe.id : null;
     state.editorPendingBlob = null;
     document.getElementById("editor-title").textContent = recipe ? "Rezept bearbeiten" : "Neues Rezept anlegen";
+    document.getElementById("ed-delete-btn").style.display = recipe ? "inline-flex" : "none";
     document.getElementById("ed-title").value = recipe?.title || "";
     document.getElementById("ed-summary").value = recipe?.summary || "";
     document.getElementById("ed-notes").value = recipe?.family_note || "";
@@ -1955,6 +1971,7 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
     document.getElementById("ed-img-file").value = "";
     document.getElementById("ai-img-status").textContent = "";
     updateImgPreview(recipe?.image_url || "");
+    applyEditorImagePosition(recipe?.image_position || "50% 50%");
     switchImgTab("upload");
 
     document.getElementById("ed-servings").value = recipe?.base_servings ?? 4;
@@ -2018,6 +2035,9 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
         return { title: t, timer_minutes: m, text: txt };
       });
 
+    const posX = document.getElementById("ed-img-pos-x").value || "50";
+    const posY = document.getElementById("ed-img-pos-y").value || "50";
+
     const rec = {
       id,
       title: document.getElementById("ed-title").value.trim() || "Unbenannt",
@@ -2025,6 +2045,7 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
       family_note: document.getElementById("ed-notes").value.trim(),
       source_url: safeUrl(document.getElementById("ed-source-url").value.trim()),
       image_url: safeUrl(imgUrl),
+      image_position: `${posX}% ${posY}%`,
       base_servings: parseDecimal(document.getElementById("ed-servings").value) || 4,
       prep_minutes: intOrNull(document.getElementById("ed-prep").value),
       cook_minutes: intOrNull(document.getElementById("ed-cook").value),
@@ -2537,9 +2558,6 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
       const r = getCurrentRecipe();
       if (r) openRecipeEditor(r);
     });
-    document.getElementById("detail-delete-btn").addEventListener("click", () => {
-      if (state.currentRecipeId) deleteRecipe(state.currentRecipeId);
-    });
 
     // Cook mode controls & swipe gestures
     document.getElementById("cook-prev-btn").addEventListener("click", () => {
@@ -2789,6 +2807,23 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
       updateImgPreview("");
     });
     document.getElementById("ai-img-search-btn").addEventListener("click", runAIImageSearch);
+    document.getElementById("ed-img-pos-wrap").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pos-preset]");
+      if (btn) applyEditorImagePosition(btn.dataset.posPreset);
+    });
+    const syncPosSliders = () => {
+      const x = document.getElementById("ed-img-pos-x").value;
+      const y = document.getElementById("ed-img-pos-y").value;
+      document.getElementById("ed-img-preview").style.objectPosition = `${x}% ${y}%`;
+    };
+    document.getElementById("ed-img-pos-x").addEventListener("input", syncPosSliders);
+    document.getElementById("ed-img-pos-y").addEventListener("input", syncPosSliders);
+    document.getElementById("ed-delete-btn").addEventListener("click", async () => {
+      const id = state.editingRecipeId;
+      if (!id) return;
+      closeDialog("editor-modal");
+      await deleteRecipe(id);
+    });
     document.getElementById("ed-save-btn").addEventListener("click", saveRecipeEditor);
 
     // Settings, Auth & Backup

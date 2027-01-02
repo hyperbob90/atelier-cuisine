@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -101,7 +101,6 @@
         <button type="button" class="primary-btn" id="detail-cook-btn">Vollbild-Kochmodus</button>
         <button type="button" class="secondary-btn" id="detail-print-btn">Drucken</button>
         <button type="button" class="secondary-btn" id="detail-edit-btn">Bearbeiten</button>
-        <button type="button" class="danger-btn" id="detail-delete-btn">Löschen</button>
       </div>
     </div>
     <div class="detail-grid" id="detail-content"></div>
@@ -214,6 +213,16 @@
       <p class="form-hint">Nutzt Gemini Vision zum Auslesen von Zutaten, Schritten &amp; Nährwerten über alle ausgewählten Bilder.</p>
       <div id="import-photo-preview-list" class="img-preview-grid"></div>
     </div>
+  </div>
+  <div class="field" style="margin-top:0.5rem;">
+    <label for="import-img-pos">Bildausschnitt (Fokus)</label>
+    <select id="import-img-pos">
+      <option value="50% 50%">Mitte (Standard)</option>
+      <option value="50% 20%">Oben</option>
+      <option value="50% 80%">Unten</option>
+      <option value="20% 50%">Links</option>
+      <option value="80% 50%">Rechts</option>
+    </select>
   </div>
   <div id="import-status" class="status-msg" role="status"></div>
   <div class="modal-footer">
@@ -346,6 +355,28 @@
       <img id="ed-img-preview" class="img-preview" alt="Rezeptfoto-Vorschau" style="margin-top:0;" />
       <button type="button" class="ghost-btn" id="ed-img-clear-btn" style="display:none;">Foto entfernen</button>
     </div>
+    <div id="ed-img-pos-wrap" style="display:none; margin-top:0.65rem; padding-top:0.65rem; border-top:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
+        <span style="font-size:0.8rem; font-weight:600; color:var(--muted);">Bildausschnitt anpassen</span>
+        <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+          <button type="button" class="cat-pill" data-pos-preset="50% 20%">Oben</button>
+          <button type="button" class="cat-pill" data-pos-preset="50% 50%">Mitte</button>
+          <button type="button" class="cat-pill" data-pos-preset="50% 80%">Unten</button>
+          <button type="button" class="cat-pill" data-pos-preset="20% 50%">Links</button>
+          <button type="button" class="cat-pill" data-pos-preset="80% 50%">Rechts</button>
+        </div>
+      </div>
+      <div class="field-grid-2">
+        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.45rem;">
+          <span>Horizontal:</span>
+          <input type="range" id="ed-img-pos-x" min="0" max="100" value="50" style="flex:1;" />
+        </label>
+        <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.45rem;">
+          <span>Vertikal:</span>
+          <input type="range" id="ed-img-pos-y" min="0" max="100" value="50" style="flex:1;" />
+        </label>
+      </div>
+    </div>
   </div>
 
   <div class="field-grid-3">
@@ -386,9 +417,12 @@
     <label for="ed-steps">Schritte (eine pro Zeile: Titel | Minuten-Timer | Text mit {{Menge:Einheit:Zutat}})</label>
     <textarea id="ed-steps" placeholder="Vorbereitung | 0 | Wasche {{240:g:Rote Linsen}} gründlich."></textarea>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="secondary-btn" data-close-dialog="editor-modal">Abbrechen</button>
-    <button type="button" class="primary-btn" id="ed-save-btn">Speichern</button>
+  <div class="modal-footer" style="justify-content:space-between;">
+    <button type="button" class="danger-btn" id="ed-delete-btn" style="display:none;">Löschen</button>
+    <div style="display:flex; gap:0.55rem; margin-left:auto;">
+      <button type="button" class="secondary-btn" data-close-dialog="editor-modal">Abbrechen</button>
+      <button type="button" class="primary-btn" id="ed-save-btn">Speichern</button>
+    </div>
   </div>
 </dialog>
 
@@ -435,6 +469,6 @@
   </form>
 </dialog>
 
-<script src="./app.js?v=6"></script>
+<script src="./app.js?v=7"></script>
 </body>
 </html>
