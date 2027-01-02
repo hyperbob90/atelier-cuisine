@@ -1404,7 +1404,7 @@
   function renderTimers() {
     const dock = document.getElementById("timer-dock");
     if (!state.timers.length) {
-      dock.innerHTML = "";
+      dock.replaceChildren();
       return;
     }
     dock.innerHTML = state.timers
@@ -1512,7 +1512,7 @@
     };
 
     if (!state.shopGrouped) {
-      const sorted = [...state.shoppingList].sort((a, b) => Number(a.checked) - Number(b.checked));
+      const sorted = state.shoppingList.toSorted((a, b) => Number(a.checked) - Number(b.checked));
       container.innerHTML = sorted.map(renderRow).join("");
       return;
     }
@@ -1815,7 +1815,7 @@ Eingabe:\n${inputContent}`;
         document.getElementById("import-raw-text").value = "";
         document.getElementById("import-url-input").value = "";
         state.importPhotos = [];
-        document.getElementById("import-photo-preview-list").innerHTML = "";
+        document.getElementById("import-photo-preview-list").replaceChildren();
         document.getElementById("import-photo-file").value = "";
         closeDialog("import-modal");
         openRecipe(newRec.id);

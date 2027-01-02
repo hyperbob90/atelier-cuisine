@@ -135,17 +135,15 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000);
     const resp = await fetch(parsedUrl.toString(), {
-      signal: controller.signal,
+      signal: AbortSignal.timeout(10000),
       redirect: "follow",
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; ReyhunsCuisineBot/1.0; +https://github.com/hyperbob90/atelier-cuisine)",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "de-DE,de;q=0.9,en;q=0.8",
       },
-    }).finally(() => clearTimeout(timeout));
+    });
 
     if (!resp.ok) {
       return new Response(
