@@ -7,7 +7,8 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.8-pro"]);
+const ALLOWED_MODELS = new Set(["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.8-pro"]);
+const FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"];
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -89,26 +90,44 @@ Deno.serve(async (req: Request) => {
       payload.generationConfig = { responseMimeType: "application/json" };
     }
 
-    const gRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      },
-    );
-    const data = await gRes.json();
-    if (!gRes.ok) {
-      return new Response(
-        JSON.stringify({ error: data?.error?.message || "Gemini-API-Fehler" }),
-        { status: gRes.status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } },
+    const requested = ALLOWED_MODELS.has(body?.model) ? body.model : null;
+    const modelsToTry = requested
+      ? [requested, ...FALLBACK_MODELS.filter((m) => m !== requested)]
+      : FALLBACK_MODELS;
+
+    let lastStatus = 500;
+    let lastError = "Gemini-API-Fehler";
+    for (const model of modelsToTry) {
+      const gRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
       );
+      const data = await gRes.json().catch(() => ({}));
+      if (gRes.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        return new Response(JSON.stringify({ text, model }), {
+          status: 200,
+          headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
+        });
+      }
+      lastStatus = gRes.status;
+      lastError = data?.error?.message || `Gemini-API-Fehler (${gRes.status})`;
+      const retryable =
+        gRes.status === 429 ||
+        gRes.status === 500 ||
+        gRes.status === 503 ||
+        /high demand|overloaded|unavailable/i.test(lastError);
+      if (!retryable) break;
     }
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    return new Response(JSON.stringify({ text }), {
-      status: 200,
-      headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
-    });
+
+    return new Response(
+      JSON.stringify({ error: lastError }),
+      { status: lastStatus, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } },
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unbekannter Fehler";
     return new Response(JSON.stringify({ error: msg }), {

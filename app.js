@@ -1675,19 +1675,32 @@
     const body = { contents: [{ parts }] };
     if (jsonMode) body.generationConfig = { responseMimeType: "application/json" };
 
-    const gRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+    const fallbackModels = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"];
+    let lastErr = "Gemini-API-Fehler";
+    for (const model of fallbackModels) {
+      const gRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await gRes.json().catch(() => ({}));
+      if (gRes.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Keine Antwort von der KI erhalten.");
+        return text;
       }
-    );
-    const data = await gRes.json();
-    if (!gRes.ok) throw new Error(data?.error?.message || "Gemini-API-Fehler");
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) throw new Error("Keine Antwort von der KI erhalten.");
-    return text;
+      lastErr = data?.error?.message || `Gemini-API-Fehler (${gRes.status})`;
+      const retryable =
+        gRes.status === 429 ||
+        gRes.status === 500 ||
+        gRes.status === 503 ||
+        /high demand|overloaded|unavailable/i.test(lastErr);
+      if (!retryable) break;
+    }
+    throw new Error(lastErr);
   }
 
   // =========================================================================
@@ -2734,7 +2747,7 @@ Regeln: carbs_eu_g = EU Net Carbs. In steps.text JEDE Zutat als {{Menge:Einheit:
       if (!files.length) return;
       try {
         for (const file of files.slice(0, 10 - state.importPhotos.length)) {
-          const { dataUrl } = await compressImageToBlob(file, 1280, 0.85);
+          const { dataUrl } = await compressImageToBlob(file, 1024, 0.75);
           state.importPhotos.push({
             base64: dataUrl.split(",")[1],
             mimeType: "image/jpeg",
